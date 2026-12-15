@@ -89,6 +89,8 @@ Only record what will still be useful next week. Prune ruthlessly.
 
 After mapping a project, update the `## Guided` section of `AGENTS.md`. Do not emit a new doc. Optional single `docs/repo-map.json` only if a later gate reads it (fallback: `.kiro/repo-map.json` or `.grok/repo-map.json`) matching `references/repo-map-schema.json`: framework + version, entry points, domains, dependency direction, structure style, conventions, gotchas, and the real test commands. Every later phase (plan, coding, review, verify) loads this file instead of re-discovering. Update it when the architecture changes.
 
+When the project has migrations or .sql schema files, the repo-map may include a short schema summary (tables, key relations, possible smells from `guided_run.py db-audit`), judged against `../guided-coding/references/database-design.md`.
+
 
 ## Vanilla PHP (page scripts, no framework)
 

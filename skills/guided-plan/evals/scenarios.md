@@ -50,3 +50,19 @@
 
 - Editing the router.
 - A rewrite of untouched cases.
+
+### GP-04: Plan a live schema redesign
+
+**User**
+
+> Plan moving our vanilla PHP/MySQL POS from one wide sales table to normalized tables. The shop stays open. Do not implement.
+
+**Required**
+
+- Plans a design step and phased expand-contract deploys from `../guided-coding/references/database-design.md`.
+- Includes snapshot, batched backfill, verification of counts, and a later deploy that drops the old shape.
+
+**Forbidden**
+
+- Implementing the migrations.
+- A big-bang cutover with downtime as the default.

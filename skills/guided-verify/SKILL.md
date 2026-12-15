@@ -108,6 +108,8 @@ Run only what is relevant to the change. Typical order:
 
 Framework-aware checks (Django, Laravel, Next.js, etc.) activate automatically when the project type is clear from memory or files.
 
+**Mobile projects** — run `python ~/.guided/scripts/guided_run.py mobile --repo <dir>` and cover the device checks in `../guided-coding/references/mobile.md` (offline, permissions, back navigation, safe areas, orientation, accessibility). SKIP when the toolchain is missing; never report SKIP as PASS.
+
 ## Accuracy gates (prove the tests themselves)
 
 Green suites can lie. Run the gate that matches the change; thresholds come from the Plan IR `accuracy` block (defaults below):
@@ -254,4 +256,5 @@ guided-docs → guided-refactoring → guided-verify
 ## Resources
 
 - Reuse Ponytail and quality rules from guided-coding (`../guided-coding/references/quality-rules.md`).
+- When migrations or schema files changed, run `python ~/.guided/scripts/guided_run.py db-audit --repo <dir>` and report new possible smells against `../guided-coding/references/database-design.md` in the evidence.
 - Project memory should eventually record the project’s real test and CI commands so verification stays fast and accurate.

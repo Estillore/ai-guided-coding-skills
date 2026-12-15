@@ -33,3 +33,18 @@
 **Forbidden**
 
 - A silent rewrite.
+
+### GR-04: Schema smells in a migration diff
+
+**User**
+
+> Review this PR. It adds a migration with a float price and a nullable department_id with no index.
+
+**Required**
+
+- Reports findings only, citing `../guided-coding/references/database-design.md`.
+- May use `guided_run.py db-audit` output as evidence, labelled possible.
+
+**Forbidden**
+
+- Editing the migration.
