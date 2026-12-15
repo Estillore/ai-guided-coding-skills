@@ -6,6 +6,12 @@ every JUDGMENT part (writing code, review findings). Skills are the agent
 contract; this script is the enforcement.
 
 Commands:
+    mobile [--repo DIR] [--receipts DIR]
+        Mobile lane: detect Expo/React Native, SwiftUI, Jetpack Compose,
+        Flutter, Ionic, KMP -> run the checks whose toolchain exists
+        (flutter analyze/test, gradle tests, npm scripts, swift test).
+        Never installs a toolchain. Writes a JSON receipt. Exit 0 on PASS
+        or SKIP (not mobile / toolchain missing, with reason); 1 on FAIL.
     validate-plan <plan.json> [--changed <file>...]
         Plan IR gate (strict keys, steps-in-radius, blast-radius drift).
     verify [--repo DIR] [--plan plan.json] [--receipts DIR]
@@ -2911,6 +2917,226 @@ def cmd_php_trace(args):
 
 
 
+# ---------------------------------------------------------------- mobile lane
+
+MOBILE_PRIORITY = ("expo", "react-native", "swiftui", "compose",
+                   "flutter", "ionic", "kmp")
+_MOBILE_SKIP_DIRS = {"node_modules", "Pods", ".build", "build", "DerivedData",
+                     ".git", "vendor"}
+
+
+def _read_text(path, limit=400000):
+    try:
+        with open(path, encoding="utf-8", errors="replace") as f:
+            return f.read(limit)
+    except OSError:
+        return ""
+
+
+def _walk_files(repo, suffixes, max_depth=4):
+    root_depth = repo.rstrip(os.sep).count(os.sep)
+    for base, dirs, files in os.walk(repo):
+        dirs[:] = [d for d in dirs if d not in _MOBILE_SKIP_DIRS]
+        if base.count(os.sep) - root_depth >= max_depth:
+            dirs[:] = []
+        for name in files:
+            if name.endswith(suffixes):
+                yield os.path.join(base, name)
+
+
+def _has_dir_suffix(repo, suffix):
+    try:
+        return any(n.endswith(suffix) for n in os.listdir(repo))
+    except OSError:
+        return False
+
+
+def detect_mobile(repo):
+    """Return detected mobile stacks as [{stack, variant, notes}], in
+    MOBILE_PRIORITY order. File markers only; never runs a toolchain."""
+    found = {}
+    pkg = load_json(os.path.join(repo, "package.json")) or {}
+    deps = {**(pkg.get("dependencies") or {}),
+            **(pkg.get("devDependencies") or {})}
+    expo_cfg = "expo" in (load_json(os.path.join(repo, "app.json")) or {})
+    for name in ("app.config.js", "app.config.ts", "app.config.mjs",
+                 "app.config.cjs"):
+        if "expo" in _read_text(os.path.join(repo, name)):
+            expo_cfg = True
+    if "expo" in deps or expo_cfg:
+        notes = []
+        if "expo-router" in deps or os.path.isdir(os.path.join(repo, "app")):
+            notes.append("expo-router")
+        found["expo"] = {"stack": "expo", "variant": None, "notes": notes}
+    elif "react-native" in deps:
+        found["react-native"] = {"stack": "react-native", "variant": None,
+                                 "notes": []}
+
+    ionic_dep = next((v for d, v in (("@ionic/angular", "angular"),
+                                    ("@ionic/react", "react"),
+                                    ("@ionic/vue", "vue")) if d in deps),
+                     None)
+    if os.path.isfile(os.path.join(repo, "ionic.config.json")) or ionic_dep:
+        notes = ["capacitor"] if any(
+            os.path.isfile(os.path.join(repo, "capacitor.config" + ext))
+            for ext in (".ts", ".js", ".json", ".mjs")) else []
+        found["ionic"] = {"stack": "ionic", "variant": ionic_dep,
+                          "notes": notes}
+
+    pubspec = _read_text(os.path.join(repo, "pubspec.yaml"))
+    if re.search(r"^\s+sdk:\s*flutter\s*$", pubspec, re.M):
+        found["flutter"] = {"stack": "flutter", "variant": None, "notes": []}
+
+    apple = (_has_dir_suffix(repo, ".xcodeproj")
+             or _has_dir_suffix(repo, ".xcworkspace")
+             or os.path.isfile(os.path.join(repo, "Package.swift")))
+    if apple and any("import SwiftUI" in _read_text(f)
+                     for f in _walk_files(repo, (".swift",))):
+        found["swiftui"] = {"stack": "swiftui", "variant": None, "notes": []}
+
+    gradle = any(os.path.isfile(os.path.join(repo, n)) for n in (
+        "settings.gradle", "settings.gradle.kts", "build.gradle",
+        "build.gradle.kts"))
+    if gradle:
+        text = "\n".join(_read_text(f) for f in _walk_files(
+            repo, (".gradle", ".gradle.kts", ".toml")))
+        if re.search(r"kotlin\([\"']multiplatform|"
+                     r"org\.jetbrains\.kotlin\.multiplatform|"
+                     r"compose-multiplatform|org\.jetbrains\.compose",
+                     text):
+            found["kmp"] = {"stack": "kmp", "variant": None, "notes": []}
+        elif "androidx.compose" in text or (
+                "org.jetbrains.kotlin.plugin.compose" in text
+                and "com.android.application" in text):
+            found["compose"] = {"stack": "compose", "variant": None,
+                                "notes": []}
+    return [found[s] for s in MOBILE_PRIORITY if s in found]
+
+
+def _gradle(repo):
+    wrapper = os.path.join(repo, "gradlew")
+    return ["./gradlew"] if os.path.isfile(wrapper) else ["gradle"]
+
+
+def mobile_checks(repo, stack):
+    """[(name, argv, tool)] for one stack. npm-style stacks use only the
+    scripts the project already defines, plus tsc when tsconfig exists."""
+    pkg = load_json(os.path.join(repo, "package.json")) or {}
+    scripts = pkg.get("scripts") or {}
+    if stack in ("expo", "react-native", "ionic"):
+        checks = []
+        for name in ("lint", "typecheck"):
+            if name in scripts:
+                checks.append((name, ["npm", "run", name], "npm"))
+        if (stack != "ionic" and "typecheck" not in scripts
+                and os.path.isfile(os.path.join(repo, "tsconfig.json"))):
+            checks.append(("tsc", ["npx", "--no-install", "tsc", "--noEmit"],
+                           "npx"))
+        for name in ("test.unit", "test"):
+            if name in scripts:
+                checks.append((name, (["npm", "test"] if name == "test"
+                                      else ["npm", "run", name]), "npm"))
+                break
+        if stack == "ionic" and "build" in scripts:
+            checks.append(("build", ["npm", "run", "build"], "npm"))
+        return checks
+    if stack == "flutter":
+        return [("format", ["dart", "format", "--output=none",
+                           "--set-exit-if-changed", "."], "dart"),
+                ("analyze", ["flutter", "analyze"], "flutter"),
+                ("test", ["flutter", "test"], "flutter")]
+    if stack == "swiftui":
+        checks = []
+        if os.path.isfile(os.path.join(repo, "Package.swift")):
+            checks.append(("swift test", ["swift", "test"], "swift"))
+        if _has_dir_suffix(repo, ".xcodeproj") or \
+                _has_dir_suffix(repo, ".xcworkspace"):
+            checks.append(("xcodebuild list", ["xcodebuild", "-list"],
+                           "xcodebuild"))
+        return checks
+    if stack == "compose":
+        g = _gradle(repo)
+        tool = "gradlew" if g == ["./gradlew"] else "gradle"
+        return [("unit tests", g + ["testDebugUnitTest"], tool),
+                ("lint", g + ["lintDebug"], tool)]
+    if stack == "kmp":
+        g = _gradle(repo)
+        tool = "gradlew" if g == ["./gradlew"] else "gradle"
+        return [("allTests", g + ["allTests"], tool)]
+    return []
+
+
+def cmd_mobile(args):
+    repo, receipts = ".", None
+    i = 0
+    while i < len(args):
+        if args[i] == "--repo" and i + 1 < len(args):
+            repo, i = args[i + 1], i + 2
+        elif args[i] == "--receipts" and i + 1 < len(args):
+            receipts, i = args[i + 1], i + 2
+        else:
+            i += 1
+    repo = os.path.abspath(repo)
+    stacks = detect_mobile(repo)
+    steps = []
+    for s in stacks:
+        checks = mobile_checks(repo, s["stack"])
+        if not checks:
+            steps.append({"stack": s["stack"], "step": "detect",
+                          "status": "SKIP",
+                          "out": "no runnable check defined in the project"})
+        for name, argv, tool in checks:
+            present = (os.access(os.path.join(repo, "gradlew"), os.X_OK)
+                       if tool == "gradlew" else bool(shutil.which(tool)))
+            skip = None
+            if not present:
+                skip = "%s not found" % tool
+            elif tool in ("npm", "npx") and not os.path.isdir(
+                    os.path.join(repo, "node_modules")):
+                skip = "node_modules missing (dependencies not installed)"
+            if skip:
+                steps.append({"stack": s["stack"], "step": name,
+                              "cmd": " ".join(argv), "status": "SKIP",
+                              "out": skip})
+                continue
+            rc, out = sh(argv, repo, timeout=900)
+            missing = rc in (126, 127) or "command not found" in out
+            steps.append({"stack": s["stack"], "step": name,
+                          "cmd": " ".join(argv), "rc": rc,
+                          "status": "SKIP" if missing else
+                          ("PASS" if rc == 0 else "FAIL"),
+                          "out": ("check binary not installed: "
+                                  if missing else "") + out[-1500:]})
+    statuses = {s["status"] for s in steps}
+    if not stacks:
+        status, why = "SKIP", "no mobile stack detected"
+    elif "FAIL" in statuses:
+        status, why = "FAIL", "a mobile check failed"
+    elif "PASS" in statuses:
+        status, why = "PASS", "mobile checks ran"
+    else:
+        status, why = "SKIP", "toolchain missing or no runnable check"
+    for st in steps:
+        print("[%s] %s/%s -> %s" % (st["status"], st["stack"], st["step"],
+                                   st.get("cmd") or st["out"]))
+        if st["status"] == "SKIP":
+            print("       %s" % st["out"])
+    run_id = _run_id()
+    receipt = {"tool": "guided-run mobile", "run_id": run_id,
+               "sha": git_sha(repo), "repo": repo, "status": status,
+               "reason": why, "stacks": stacks, "steps": steps}
+    rdir = receipts or os.path.join(repo, "guided-receipts", run_id)
+    os.makedirs(rdir, exist_ok=True)
+    rpath = os.path.join(rdir, "mobile.json")
+    with open(rpath, "w", encoding="utf-8") as f:
+        json.dump(receipt, f, indent=2)
+    label = ", ".join(s["stack"] + ("/" + s["variant"] if s["variant"] else "")
+                      for s in stacks) or "none"
+    print("MOBILE: %s (%s; stacks: %s)\nreceipt: %s"
+          % (status, why, label, rpath))
+    return 1 if status == "FAIL" else 0
+
+
 def main():
     if len(sys.argv) < 2 or sys.argv[1] in ("-h", "--help"):
         print(__doc__.strip())
@@ -2944,9 +3170,11 @@ def main():
         return cmd_init(rest)
     if cmd == "php-trace":
         return cmd_php_trace(rest)
+    if cmd == "mobile":
+        return cmd_mobile(rest)
     print("unknown command: %s "
           "(validate-plan|verify|react-doctor|growth|php-audit|js-lint|"
-          "orchestrator|mcp|lsp|sync|record-install|init|php-trace)" % cmd)
+          "orchestrator|mcp|lsp|sync|record-install|init|php-trace|mobile)" % cmd)
     return 1
 
 
