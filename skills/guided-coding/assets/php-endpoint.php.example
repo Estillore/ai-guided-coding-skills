@@ -1,8 +1,6 @@
 <?php
 declare(strict_types=1);
 
-// Thin handler. Business rule lives in the function. SQL stays parameterized.
-
 function orderTotalCents(int $qty, int $unitPriceCents): int
 {
     if ($qty < 1 || $unitPriceCents < 0) {

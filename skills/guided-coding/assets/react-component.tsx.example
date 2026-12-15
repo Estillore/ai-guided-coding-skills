@@ -1,11 +1,5 @@
-// Minimal React component template (Server Component by default)
-// Replace names and add only what the current test requires.
+type Props = {};
 
-type Props = {
-  // add only the props the test needs
-};
-
-export function ComponentName({ }: Props) {
-  // TODO: implement
+export function ComponentName({}: Props) {
   return null;
 }
