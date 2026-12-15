@@ -294,4 +294,5 @@ Fix applied: prepared insert; total computed server-side.
 ## Resources
 
 - Reuse Ponytail and quality rules from guided-coding.
+- Findings are language-aware via the shared quality rules in `../guided-coding/references/quality-rules.md` (Rust ownership/`Result`, Go error handling, and the Laravel family).
 - Project memory keeps reviews consistent with the real architecture.

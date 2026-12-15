@@ -167,4 +167,4 @@ Deferred decisions: retry after growing; no k8s until X.
 
 - `references/evolution-ladders.md` — full ladders with signals, patterns, and what not to skip.
 - Harness receipt — `guided-receipts/<run>/growth.json` (facts, gaps, recommendation).
-- Reuse Ponytail and quality rules from guided-coding; hand implementations to guided-coding / guided-plan.
+- Reuse Ponytail and quality rules from guided-coding (`../guided-coding/references/quality-rules.md`); hand implementations to guided-coding / guided-plan.

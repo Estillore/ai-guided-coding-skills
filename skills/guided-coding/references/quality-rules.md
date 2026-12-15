@@ -1,45 +1,64 @@
 # Lean Quality Rules
 
-These rules are applied only when the matching language or framework is present. Keep them short. Never list them all unless asked.
+Apply only the rules that match the detected language or framework. Keep them short. Never dump the full list.
 
-## TypeScript (when .ts / .tsx files or tsconfig is present)
+## Language-agnostic (always)
+
+- Fail fast and explicitly. Never swallow errors.
+- Prefer the smallest change that solves the problem (Ponytail).
+- Match the project’s existing style and the official documentation of the libraries in use (Documentation is Truth).
+- Use parameterized queries / prepared statements. Never concatenate user input into SQL.
+- Validate at the boundary. Keep domain rules enforced where they cannot be bypassed (DB constraints preferred for invariants).
+- Keep functions and files focused. Prefer early returns and flat control flow.
+- Security: never trust client input; protect auth, secrets, and data.
+
+## TypeScript (when .ts / .tsx or tsconfig present)
 
 - Treat the code as if `strict: true` is on.
 - Prefer discriminated unions for different states instead of optional properties.
 - Prefer `satisfies Type` over `as Type`.
 - Prefer `unknown` + type narrowing over `any`.
 - Use `import type { ... }` for type-only imports.
-- Keep types as simple as possible. Add generics or advanced utility types only when they remove clear duplication that already exists in the project.
+- Keep types as simple as possible. Add generics or advanced utility types only when they remove clear duplication that already exists.
 
-## React / Next.js (when React or Next.js is detected)
+## React / Next.js
 
 - Default to Server Components.
 - Add `'use client'` only when the component truly needs browser APIs, event handlers, or client state.
-- Fetch independent data in parallel (`Promise.all` or equivalent). Never create sequential waterfalls.
+- Fetch independent data in parallel. Never create sequential waterfalls.
 - Keep client components small.
-- Prefer moving logic and data fetching to the server when it does not break the feature.
-- Prefer native browser features or existing project utilities over new client-side libraries or complex state.
+- Prefer moving logic and data fetching to the server when possible.
 
 ## Plain JavaScript
 
-- Use only the Ponytail ladder.
-- No additional rules.
+- Use only the Ponytail ladder and language-agnostic rules.
+- A clean JS structure should convert to TypeScript with almost no structural changes.
 
-## Switching between JavaScript and TypeScript
-
-- Keep the same minimal file and function structure in both languages.
-- The only differences should be the presence or absence of type annotations and the TypeScript rules above.
-- A clean JavaScript implementation should convert to TypeScript with almost no structural changes.
-
-## Vanilla PHP (when .php files are present)
+## PHP / Laravel PHP (when .php or composer.json with laravel/framework)
 
 - Start with `declare(strict_types=1);` whenever possible.
 - Prefer typed parameters, return types, and typed properties.
-- Prefer early returns and flat control flow over deep nesting.
-- Reach for built-in PHP functions and the standard library before writing custom helpers.
-- Prefer simple functions or small focused classes. Avoid large inheritance hierarchies or god classes unless the existing project already follows that style.
-- Fail fast and explicitly. Throw exceptions or return clear error values. Never swallow errors silently.
-- Keep each file focused on one clear responsibility. Do not introduce extra layers of abstraction.
+- Prefer early returns and flat control flow.
+- Reach for built-in PHP functions and the standard library (or Laravel helpers that match official docs) before custom helpers.
+- Prefer simple functions or small focused classes. Avoid god classes unless the project already uses them.
+- Fail fast. Throw exceptions or return clear error values.
+- For Laravel: follow official Laravel docs for the detected major version (routing, Eloquent, validation, queues, middleware, etc.). Prefer Eloquent conventions and form requests when the project uses them. Use database constraints for invariants when possible.
+
+## Rust / Laravel Rust (Rust when Cargo.toml is present; Laravel Rust when Laravel markers are also present)
+
+- Prefer `Result` and `Option` over panics. Avoid `.unwrap()` / `.expect()` on production paths unless the invariant is truly impossible to violate.
+- Use `?` for error propagation. Prefer structured errors over stringly-typed ones when the project already does.
+- Respect ownership and borrowing. Prefer references and avoid unnecessary clones.
+- Use the type system for invariants (newtypes, enums).
+- For Laravel Rust: follow the official Laravel Rust documentation and conventions (file-based routes, `#[model]`, `#[validate]` / input structs, `#[job]`, workflows, Inertia, etc.). Leverage compile-time checks for columns, validation, and authorization. Use the provided macros and typed query helpers. Keep the async style of Axum + Tokio. Official docs take priority over generic Rust patterns when they differ.
+
+## Go / Laravel Go (Go when go.mod is present; Laravel Go when Laravel markers are also present)
+
+- Check and handle every error. Prefer wrapping with `%w` for context.
+- Pass and respect `context.Context` for cancellation and deadlines.
+- Prefer explicit, simple Go. Avoid unnecessary abstraction.
+- Use standard library and the project’s existing patterns first.
+- For Laravel Go: follow the official Laravel Go documentation and idiomatic Go style. Routes in `routes/`, handlers as ordinary `http.Handler`s, models as plain structs, explicit wiring in `services/services.go`, migrations as Go functions. Use the built-in conventions for validation, queues, workflows, and Inertia. Official docs take priority. Keep the code simple and reviewable.
 
 ## Database schema & queries
 
@@ -50,7 +69,7 @@ Treat schema and queries as one concern. The schema exists to make the current q
 - Explicit primary key. Add foreign keys and indexes only for columns you actually query or join on.
 - Prefer clear, readable DDL or the project’s existing migration style (Documentation-is-Truth).
 - Avoid over-normalization and clever abstractions. Boring and obvious wins.
-- Write the exact migration or `CREATE`/`ALTER` to disk.
+- Show the exact migration or `CREATE`/`ALTER` to apply.
 
 **Queries**
 - Always use prepared statements or parameterized queries. Never concatenate user input into SQL.
@@ -63,3 +82,32 @@ Treat schema and queries as one concern. The schema exists to make the current q
 **Shared rules**
 - Lazy ≠ negligent: keep real constraints (NOT NULL, unique, FK) and validation that protect data integrity.
 - Schema is justified by real queries; queries stay simple because the schema is not over-engineered.
+
+## Detection hints
+
+Detect from:
+- `package.json` / `tsconfig.json` → JS/TS / React / Next.js
+- `composer.json` → PHP / Laravel PHP
+- `Cargo.toml` + Laravel markers (`laravel new --rust`, Axum/Tokio usage, `laravel` crate) → Laravel Rust
+- `go.mod` + Laravel markers (`laravel new --go`, `routes/` + `services/services.go` layout, Laravel Go packages) → Laravel Go
+- Other languages: apply language-agnostic rules + official documentation of that language/framework. Prefer the project’s existing style.
+
+Record the detected framework + major version + “source of standards: official docs” in project memory.
+
+## Official Documentation Links (Documentation is Truth)
+
+Always prefer the current official documentation of the detected framework over training data. Use these canonical starting points (version is detected from the project; fall back to latest stable if unclear):
+
+| Framework | Official docs (start here) | Notes |
+|-----------|----------------------------|-------|
+| **Laravel PHP** | https://laravel.com/php/docs/13.x | Use the matching major version (12.x, 13.x, etc.) detected from `composer.json` / `composer.lock`. Current stable is 13.x. |
+| **Laravel Rust** | https://laravel.com/rust/docs | 0.x beta. Official source of truth for Axum/Tokio-based Laravel Rust conventions. |
+| **Laravel Go** | https://laravel.com/go/docs | 0.x beta. Official source of truth for net/http-based Laravel Go conventions. |
+| **Next.js** | https://nextjs.org/docs | Match the major version in the project. |
+| **React** | https://react.dev | Current official React docs. |
+| **TypeScript** | https://www.typescriptlang.org/docs | |
+| **PHP** | https://www.php.net/docs.php | |
+| **Rust** | https://doc.rust-lang.org/book/ | Language book + std docs. Laravel Rust docs take priority when both apply. |
+| **Go** | https://go.dev/doc/ | Language docs + stdlib. Laravel Go docs take priority when both apply. |
+
+**Rule**: When a framework is detected, open or consult its official docs page for the relevant topic (routing, models, validation, queues, etc.) before recommending a pattern. The project’s existing consistent conventions come second; generic training-data patterns come last.

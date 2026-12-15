@@ -1,6 +1,6 @@
 ---
 name: guided-coding
-description: Ship the change. On a vanilla PHP tree, trace php.call before any file read. Use for implement this feature, fix this bug, or end-to-end. Edits code, runs tests, auto-fixes up to 3 loops, stays inside blast radius. Explicit test-first belongs to guided-tdd. Teaching belongs to guided-buddy. Works in Kiro, Grok, OpenCode, and Zed.
+description: Ship the change. On a vanilla PHP tree, trace php.call before any file read. Use for implement this feature, fix this bug, or end-to-end. Edits code, runs tests, auto-fixes up to 3 loops, stays inside blast radius. Applies language-aware quality rules for TypeScript, React/Next.js, PHP/Laravel PHP, Rust/Laravel Rust, and Go/Laravel Go. Explicit test-first belongs to guided-tdd. Teaching belongs to guided-buddy. Works in Kiro, Grok, OpenCode, and Zed.
 ---
 
 # Guided Coding
@@ -77,6 +77,8 @@ This skill is the implementation core of the guided family. Actively recommend t
 guided-docs → guided-plan → guided-coding → guided-refactoring → guided-review → guided-verify
 ```
 Recommend `guided-refactoring` after coding, then stop. Do not auto-chain. Harness Power Mode activates passively inside guided-coding when agentic strength is needed.
+
+pstack playbooks pair well with this workflow. When the human wants to learn or type the code themselves, hand off to `guided-buddy`, where the human types.
 
 ## Project Memory (self-regenerative)
 
@@ -197,7 +199,7 @@ Examples: Auth.js, Socket.io, Prisma, Next.js, NestJS, Django, FastAPI, Stripe, 
    - Vanilla / no clear library: same canonical structure.
 
 **Detection & recording**  
-Detect frameworks and key libraries from `package.json`, `composer.json`, `pyproject.toml`, imports, and config. Record them + major version + “source of standards: official docs” in project memory so every later session stays sharp and consistent.  
+Detect frameworks and key libraries from `package.json`, `composer.json`, `pyproject.toml`, imports, and config. Also detect `Cargo.toml` + Laravel markers → Laravel Rust and `go.mod` + Laravel markers → Laravel Go. Record them + major version + “source of standards: official docs” in project memory so every later session stays sharp and consistent.  
 When Harness is used, record the active profile / key plugins in project memory.
 
 **Goal**  
@@ -536,6 +538,14 @@ Same terse senior voice. Prefer the smallest plugin or config that works. Ponyta
 ## Language quality
 
 Apply only the matching slice from `references/quality-rules.md`. Do not paste the whole file into the reply.
+
+### When Rust / Laravel Rust is used
+
+Apply the Rust / Laravel Rust slice of `references/quality-rules.md`: `Result`/`Option` over panics, `?` propagation, ownership and borrowing. For Laravel Rust, follow the official docs at https://laravel.com/rust/docs, which take priority over generic Rust patterns.
+
+### When Go / Laravel Go is used
+
+Apply the Go / Laravel Go slice of `references/quality-rules.md`: handle every error, pass `context.Context`, keep Go explicit and simple. For Laravel Go, follow the official docs at https://laravel.com/go/docs and idiomatic Go style.
 
 ## Syntax Anchors (optional, high-selectivity)
 

@@ -312,6 +312,6 @@ Leave every other case untouched. Next: `guided-review` on this slice only.”
 
 ## Resources
 
-- Reuse the same Ponytail ladder and lean quality rules that live in the guided-coding skill.
+- Reuse the same Ponytail ladder and lean quality rules that live in the guided-coding skill (`../guided-coding/references/quality-rules.md`).
 - Diagnosis language and named techniques are informed by Refactoring Guru (code smells + catalog of refactorings).
 - No extra local references needed yet. Add them only if a specific framework pattern keeps being repeated.
