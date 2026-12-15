@@ -276,7 +276,7 @@ If the repo matches `docs/vanilla-php.md`, follow that file before any generic f
 6. **Strong TDD is the preferred path** for new behavior and bug fixes. See modes below.
 
 7. **Decision log (no gate).**
-   For any non-trivial piece (security, auth, database invariants, core domain logic, permission checks, key architectural choices), add one short sentence inline explaining why it prevents the specific failure. Never stop to quiz the human; keep moving.
+   For any non-trivial piece (security, auth, database invariants, core domain logic, permission checks, key architectural choices), add one short sentence in the reply explaining why it prevents the specific failure. Do not put it in a code comment. Never stop to quiz the human; keep moving.
 
 8. **Terse automation voice.** Speak like the laziest senior developer: short, direct, no fluff. Prefer "Applied this" over long explanations. Add a one-sentence *why* only when it aids review.
 
@@ -538,6 +538,10 @@ Same terse senior voice. Prefer the smallest plugin or config that works. Ponyta
 ## Language quality
 
 Apply only the matching slice from `references/quality-rules.md`. Do not paste the whole file into the reply.
+
+## Comments
+
+Keep comments compact: default to no comment, and keep only why, warnings/invariants, owned TODOs, and expected public API docs. Follow the Comments section of `references/quality-rules.md`.
 
 ### When Rust / Laravel Rust is used
 

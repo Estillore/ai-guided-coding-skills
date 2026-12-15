@@ -5,3 +5,8 @@
 - Updated quality-rules.md reference with detection hints (Cargo.toml, go.mod, Laravel markers) and official-docs priority for Laravel family.
 - Added Official Documentation Links table (Laravel PHP 13.x, Laravel Rust, Laravel Go, Next.js, React, TypeScript, PHP, Rust, Go).
 - Designed to pair with pstack playbooks; guided-coding implements directly, and human-typing mode stays in guided-buddy.
+
+## 2026-12-15 (compact comments)
+- Added a compact Comments policy to quality-rules.md: default to no comment; keep only why, warnings/invariants, owned TODOs, and expected public API docs; never narrate code.
+- Pointed guided-coding/SKILL.md at the policy and moved the decision-log why into the reply instead of code comments.
+- Trimmed narration comments from the asset examples.

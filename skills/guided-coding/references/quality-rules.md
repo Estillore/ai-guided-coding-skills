@@ -12,6 +12,13 @@ Apply only the rules that match the detected language or framework. Keep them sh
 - Keep functions and files focused. Prefer early returns and flat control flow.
 - Security: never trust client input; protect auth, secrets, and data.
 
+## Comments (language-agnostic)
+
+- Default to no comment. Prefer a clearer name or an extracted function over a comment.
+- Keep a comment only for: why (non-obvious intent, business rule, or a workaround with a link or ticket); warnings, invariants, security, or performance caveats; a TODO with an owner or ticket; public API docs where the language or framework convention expects them (PHPDoc only for untyped or array shapes, TSDoc/rustdoc/godoc on exported items only), one line when possible.
+- Never narrate what the code does, restate names or types, add section-banner comments, keep commented-out code, or write changelog-style comments.
+- Put the one-sentence why for a decision in the reply, not in a code comment. `guided-buddy` may explain more in chat, not in code comments.
+
 ## TypeScript (when .ts / .tsx or tsconfig present)
 
 - Treat the code as if `strict: true` is on.
