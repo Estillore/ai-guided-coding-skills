@@ -603,6 +603,10 @@ def detect_infrastructure(repo):
             }
             break
 
+    paas = sorted(f for f in ("railway.json", "railway.toml", "nixpacks.toml",
+                              "fly.toml", "render.yaml")
+                  if os.path.isfile(os.path.join(repo, f)))
+
     cf = []
     if any(os.path.isfile(os.path.join(repo, f)) for f in
            ("wrangler.toml", "wrangler.json", "wrangler.jsonc")):
@@ -687,6 +691,7 @@ def detect_infrastructure(repo):
                              for n, f in svc_flags.items()},
         "dockerfile": dockerfile,
         "cloudflare": cf,
+        "paas": paas,
         "database": {"engines": engines, "migrations": migrations,
                      "compose_services": db_images},
         "queue": {"libs": queue, "jobs_dir": has_jobs_dir},
@@ -1016,6 +1021,7 @@ def cmd_growth(args):
         stack.append("%d svc" % len(services))
     stack.append("dockerfile=%s"
                  % ("yes" if facts["dockerfile"] else "no"))
+    stack.append("paas=%s" % (",".join(facts["paas"]) or "none"))
     stack.append("cloudflare=%s"
                  % (",".join(facts["cloudflare"]) or "no"))
     stack.append("db=%s"
