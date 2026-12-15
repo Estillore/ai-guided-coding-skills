@@ -247,6 +247,7 @@ When the diff touches infra files (Dockerfile, compose, wrangler config, deploy/
 6. **Close**
    Confirm remaining risk (if any) with evidence and recommend `guided-verify` and stop.
    If no important issues: say so in one sentence, recommend `guided-verify` and stop.
+   When a web app or website changed, note whether rapid testing (browser + endpoint sweep) should run in `guided-verify`.
 
 ## Common false positives — never report these
 

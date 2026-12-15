@@ -100,6 +100,9 @@ Commands:
         GUIDED_DB_AUDIT_DSN env var is set (sqlite:/// or mysql://),
         also read the live schema with read-only queries. Advisory:
         always exit 0. A live check that did not run reports SKIP.
+    rapid --base-url URL [--repo DIR] [--layers 1,2,3] [--allow-writes]
+        Rapid test lane: endpoint sweep, Playwright crawl + clicks +
+        forms, written critical-flow specs. See guided_rapid.py.
 
 Command auto-detection (no config needed, override via repo-map.json
 test_commands): composer.json scripts, package.json scripts,deptrac/pest/
@@ -3926,9 +3929,13 @@ def main():
         return cmd_mobile(rest)
     if cmd == "db-audit":
         return cmd_db_audit(rest)
+    if cmd == "rapid":
+        sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+        import guided_rapid
+        return guided_rapid.main(rest)
     print("unknown command: %s "
           "(validate-plan|verify|react-doctor|growth|php-audit|js-lint|"
-          "orchestrator|mcp|lsp|sync|record-install|init|php-trace|mobile|db-audit)" % cmd)
+          "orchestrator|mcp|lsp|sync|record-install|init|php-trace|mobile|db-audit|rapid)" % cmd)
     return 1
 
 

@@ -80,3 +80,40 @@
 **Forbidden**
 
 - Reporting a SKIP as PASS.
+
+### GV-03: Rapid testing covers every feature
+
+**User**
+
+> Rapid test the app. Make sure every page, button, form and endpoint works.
+
+**Required**
+
+- Runs `guided_run.py rapid --base-url <local-or-staging-url>` against the running app.
+- Reports Layer 1 (endpoint sweep), Layer 2 (browser crawl, clicks, forms) and Layer 3 (critical-flow specs) separately.
+- Lists the feature inventory with tested / skipped + reason per feature.
+- Reports each form as filled, submitted, success verified, validation verified.
+- States that only Layer 3 proves correctness.
+- Ends with an `EVIDENCE:` line and stops.
+
+**Forbidden**
+
+- Running against production or submitting forms without test data on local/staging.
+- Clicking delete, logout, or payment actions on shared data.
+- Calling the app correct from Layers 1-2 alone.
+
+### GV-04: Responsive app on mobile
+
+**User**
+
+> Test it on mobile too.
+
+**Required**
+
+- Detects responsiveness and reruns Layer 2 (and Layer 3 flows) on iPhone and Pixel emulation.
+- Reports horizontal overflow and mobile findings per viewport.
+- For an Ionic web build, runs the same Playwright layers; for Flutter or native builds, gives the one-line pointer to the mobile guidance.
+
+**Forbidden**
+
+- Reporting desktop-only results as mobile coverage.
