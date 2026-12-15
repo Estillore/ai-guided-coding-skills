@@ -138,6 +138,7 @@ Activate when the human asks about a library, framework, or API (“how does Pri
 
 **Behavior**
 - **Documentation is Truth**: treat the current official documentation of that library as the source of truth. Prefer it over training data.
+- Canonical starting points for each framework are listed in the Official Documentation Links table in `../guided-coding/references/quality-rules.md`.
 - Give the simplest correct mental model that matches the official docs.
 - Show the complete minimal working examples the human should understand and type if needed.
 - List only the 3–7 rules that prevent common mistakes.
