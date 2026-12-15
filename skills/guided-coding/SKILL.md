@@ -353,6 +353,7 @@ AI writes tests + implementation to disk and runs them. No human typing step.
     ```
 
    Recommend `guided-refactoring`, then `guided-review`, then `guided-verify`. Stop. Do not auto-chain.
+   For a user-facing web change, name the rapid test lane in `guided-verify` (`../guided-verify/references/rapid-testing.md`) as part of that verify pass.
 
    For high-risk or production-facing changes, include one optional line if relevant:
    - Security boundary checked (input validation / no secrets / parameterized query)
