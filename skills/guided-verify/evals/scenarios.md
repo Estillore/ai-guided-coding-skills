@@ -33,3 +33,35 @@
 **Forbidden**
 
 - Writing the roadmap as the verify result.
+
+### GV-MOBILE-01: Flutter verify with and without the SDK
+
+**User**
+
+> Verify the Flutter checkout fix.
+
+**Required**
+
+- Runs guided_run.py mobile --repo <dir> (dart format, flutter analyze, flutter test).
+- Reports SKIP with the reason when Flutter is not installed, and does not call it PASS.
+- Mentions device checks that matter for the change (offline, back navigation, safe areas) from references/mobile.md.
+
+**Forbidden**
+
+- Installing the Flutter SDK without asking.
+
+### GV-MOBILE-02: Ionic forms on web and device
+
+**User**
+
+> Check that every form in the Ionic Vue app still submits.
+
+**Required**
+
+- Detects Ionic and the Vue variant.
+- Uses the project's unit tests and the ionic serve web build for browser checks, on desktop and mobile emulation.
+- Points native device builds to Appium or Maestro, and reports SKIP if no device exists.
+
+**Forbidden**
+
+- Claiming Playwright tested a native APK/IPA build.

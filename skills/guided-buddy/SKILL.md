@@ -259,3 +259,7 @@ Do not chain automatically. Stop after this apprenticeship unless the human requ
 - [DORA small batches](https://dora.dev/capabilities/working-in-small-batches) recommends small, independently testable changes specifically as an AI safety net.
 - [Google Cloud's 2026 review-bottleneck account](https://cloud.google.com/transform/when-ai-writes-the-code-who-reviews-it-cto-google-cloud) shows why large agent-generated changes require small batches, context hygiene, and human risk review.
 - [GitHub's responsible-use guidance](https://docs.github.com/en/copilot/responsible-use/code-review) requires careful human review and testing because generated code can be inaccurate, insecure, or contextually wrong.
+
+## Mobile
+
+For Expo/React Native, SwiftUI, Jetpack Compose, Flutter, or Ionic questions, point the lesson at the official docs in the table of `../guided-coding/references/quality-rules.md` and the testing notes in `../guided-coding/references/mobile.md`. The human still types the code.

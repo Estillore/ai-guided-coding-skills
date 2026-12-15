@@ -10,3 +10,8 @@
 - Added a compact Comments policy to quality-rules.md: default to no comment; keep only why, warnings/invariants, owned TODOs, and expected public API docs; never narrate code.
 - Pointed guided-coding/SKILL.md at the policy and moved the decision-log why into the reply instead of code comments.
 - Trimmed narration comments from the asset examples.
+
+## 2026-12-15 (mobile support)
+- Added mobile quality rules: React Native / Expo, SwiftUI, Jetpack Compose and Flutter at full depth, Ionic at full depth, Kotlin Multiplatform / Compose Multiplatform lighter.
+- Added mobile detection hints and official docs rows (Expo, React Native, SwiftUI, Compose, Flutter, Ionic, Capacitor, KMP, Maestro).
+- Added references/mobile.md: detection markers, the mobile harness lane, testing by stack, device checks (offline, permissions, back navigation, safe areas, orientation, accessibility), and release/signing notes.

@@ -67,6 +67,58 @@ Apply only the rules that match the detected language or framework. Keep them sh
 - Use standard library and the project’s existing patterns first.
 - For Laravel Go: follow the official Laravel Go documentation and idiomatic Go style. Routes in `routes/`, handlers as ordinary `http.Handler`s, models as plain structs, explicit wiring in `services/services.go`, migrations as Go functions. Use the built-in conventions for validation, queues, workflows, and Inertia. Official docs take priority. Keep the code simple and reviewable.
 
+## React Native / Expo (when `expo` or `react-native` is in package.json, or app.json/app.config.* has `expo`)
+
+- Use function components and hooks. Keep business logic and data fetching in hooks, services, or the state layer, not in screen components.
+- Follow the project's router: Expo Router file-based routes in `app/` when present, otherwise the existing navigator.
+- Prefer Expo SDK modules and config plugins over manual native edits; keep the project on the managed workflow unless it already ejected.
+- Respect the New Architecture: use libraries that support it, and avoid deprecated APIs the current React Native docs mark as removed.
+- Style with the project's styling approach; use `SafeAreaView`/`useSafeAreaInsets`, `KeyboardAvoidingView`, and platform checks (`Platform.OS`, `.ios/.android` files) instead of hardcoded insets.
+- Lists use `FlatList`/`FlashList` with stable keys; avoid heavy work on the JS thread during animations.
+- TypeScript strict mode applies when the project uses TypeScript.
+
+## SwiftUI (iOS) (when an Xcode project or Package.swift contains `import SwiftUI`)
+
+- Each piece of state has one owner: `@State` for view-local state, `@Binding` to pass it down, `@Observable` models (or the project's existing `ObservableObject`) for shared state.
+- Compose small views; extract subviews instead of growing one `body`.
+- Keep networking and business logic out of views; put it in models, services, or the project's existing layer.
+- Use `async`/`await` and structured concurrency; update UI state on the main actor.
+- Support Dynamic Type, VoiceOver labels, and safe areas; use system colors and semantic styles.
+- Run SwiftLint or `swift-format` when the project configures them. Follow the Swift API Design Guidelines.
+
+## Jetpack Compose (Android) (when a Gradle project uses `androidx.compose` and is not KMP)
+
+- Unidirectional data flow: state flows down, events flow up. Expose screen state from a `ViewModel` as `StateFlow` collected with lifecycle awareness.
+- Hoist state to the caller; keep composables stateless where practical and side-effect free.
+- Watch recomposition: use stable parameters, `remember`/`derivedStateOf` where they help, and lazy lists with keys.
+- Follow the official Guide to app architecture (UI layer, optional domain layer, data layer with repositories).
+- Support TalkBack semantics, font scaling, edge-to-edge insets, and system back.
+- Run ktlint or detekt and Android lint when the project configures them. Follow the Kotlin style guide.
+
+## Flutter (when pubspec.yaml depends on the Flutter SDK)
+
+- Compose small widgets; prefer `const` constructors and `const` widgets where possible.
+- Keep business logic out of widgets; follow the official Flutter architecture guide (views + view models, repositories, services) or the project's existing pattern.
+- Use the project's state management (for example Provider, Riverpod, Bloc) consistently; do not introduce a second one.
+- Keep null safety strict; avoid `!` unless the invariant is guaranteed.
+- Use `SafeArea`, `MediaQuery`, and adaptive layouts for notches, keyboards, and screen sizes.
+- Run `dart format` and `flutter analyze`; enable `flutter_lints` or the project's lint package.
+
+## Ionic (when ionic.config.json or an @ionic/* dependency is present)
+
+- Follow the idioms of the detected variant: Angular (standalone components, signals/RxJS as the project does), React (hooks, Ionic React Router), or Vue (Composition API, Ionic Vue Router).
+- Use Ionic components (`ion-*`) for navigation, modals, and platform styling rather than custom HTML equivalents.
+- Access native features through Capacitor plugins; check `Capacitor.isNativePlatform()` / `getPlatform()` before platform-specific behavior.
+- Lazy-load pages and routes as the framework variant recommends.
+- Handle safe areas with Ionic's CSS variables (`--ion-safe-area-*`) and keep components accessible (labels, roles, focus).
+
+## Kotlin Multiplatform / Compose Multiplatform (lighter)
+
+- Put shared logic in `commonMain`; keep platform code in `androidMain`/`iosMain` behind `expect`/`actual` or interfaces.
+- Do not leak platform types into common APIs.
+- Compose Multiplatform UI follows the Compose rules above where they apply.
+- Run `./gradlew allTests`.
+
 ## Database schema & queries
 
 Treat schema and queries as one concern. The schema exists to make the current queries simple and correct.
@@ -97,6 +149,11 @@ Detect from:
 - `composer.json` → PHP / Laravel PHP
 - `Cargo.toml` + Laravel markers (`laravel new --rust`, Axum/Tokio usage, `laravel` crate) → Laravel Rust
 - `go.mod` + Laravel markers (`laravel new --go`, `routes/` + `services/services.go` layout, Laravel Go packages) → Laravel Go
+- `package.json` with `expo` / `react-native`, or `app.json` / `app.config.*` with `expo` → Expo / React Native
+- Xcode project or `Package.swift` + `import SwiftUI` → SwiftUI; Gradle + `androidx.compose` → Jetpack Compose; Kotlin `multiplatform` plugin → KMP
+- `pubspec.yaml` with `sdk: flutter` → Flutter
+- `ionic.config.json` or `@ionic/*` deps → Ionic (note Angular / React / Vue variant); `capacitor.config.*` alone → Capacitor
+- Mobile stacks: see `references/mobile.md` for detection details, testing, device checks, and release notes.
 - Other languages: apply language-agnostic rules + official documentation of that language/framework. Prefer the project’s existing style.
 
 Record the detected framework + major version + “source of standards: official docs” in project memory.
@@ -116,5 +173,14 @@ Always prefer the current official documentation of the detected framework over 
 | **PHP** | https://www.php.net/docs.php | |
 | **Rust** | https://doc.rust-lang.org/book/ | Language book + std docs. Laravel Rust docs take priority when both apply. |
 | **Go** | https://go.dev/doc/ | Language docs + stdlib. Laravel Go docs take priority when both apply. |
+| **Expo** | https://docs.expo.dev/ | Router: https://docs.expo.dev/router/introduction/ · New Architecture: https://docs.expo.dev/guides/new-architecture/ · Unit testing: https://docs.expo.dev/develop/unit-testing/ · EAS Build: https://docs.expo.dev/build/introduction/ · EAS Update: https://docs.expo.dev/eas-update/introduction/ |
+| **React Native** | https://reactnative.dev/docs/getting-started | New Architecture: https://reactnative.dev/architecture/landing-page · Testing: https://reactnative.dev/docs/testing-overview · RNTL: https://oss.callstack.com/react-native-testing-library/ |
+| **SwiftUI** | https://developer.apple.com/documentation/swiftui | Swift: https://developer.apple.com/documentation/swift · Testing in Xcode: https://developer.apple.com/documentation/xcode/testing · Swift Testing: https://developer.apple.com/documentation/testing · XCTest: https://developer.apple.com/documentation/xctest · UI testing: https://developer.apple.com/documentation/xcuiautomation · Style: https://www.swift.org/documentation/api-design-guidelines/ |
+| **Jetpack Compose** | https://developer.android.com/develop/ui/compose | Architecture: https://developer.android.com/topic/architecture · Compose testing: https://developer.android.com/develop/ui/compose/testing · Espresso: https://developer.android.com/training/testing/espresso · Kotlin style: https://developer.android.com/kotlin/style-guide |
+| **Flutter** | https://docs.flutter.dev/ | Testing: https://docs.flutter.dev/testing/overview · Integration tests: https://docs.flutter.dev/cookbook/testing/integration/introduction · State management: https://docs.flutter.dev/data-and-backend/state-mgmt/options · Architecture: https://docs.flutter.dev/app-architecture/guide · Performance: https://docs.flutter.dev/perf · Deployment: https://docs.flutter.dev/deployment · Dart style: https://dart.dev/effective-dart/style |
+| **Ionic** | https://ionicframework.com/docs | Angular: https://ionicframework.com/docs/angular/overview · React: https://ionicframework.com/docs/react · Vue: https://ionicframework.com/docs/vue/overview · Testing: https://ionicframework.com/docs/angular/testing (also `/react/testing`, `/vue/testing`) |
+| **Capacitor** | https://capacitorjs.com/docs | Plugins: https://capacitorjs.com/docs/plugins |
+| **Kotlin Multiplatform** | https://kotlinlang.org/docs/multiplatform.html | Compose Multiplatform: https://www.jetbrains.com/help/kotlin-multiplatform-dev/compose-multiplatform.html |
+| **Device flows (Maestro)** | https://docs.maestro.dev/ | Cross-platform mobile UI flows. |
 
 **Rule**: When a framework is detected, open or consult its official docs page for the relevant topic (routing, models, validation, queues, etc.) before recommending a pattern. The project’s existing consistent conventions come second; generic training-data patterns come last.

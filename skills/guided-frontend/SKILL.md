@@ -49,6 +49,7 @@ Design decisions must be recognizable by a teammate as consistent with the proje
 - **existing** — shared components, tokens, or a repeated layout already exist. Copy that spacing, type, color, radius, and motion.
 - **webapp** — dashboard, admin, portal, tool, or task shell (nav + table/form/settings/list/detail). Keep it minimal and readable.
 - **website** — site, landing, marketing, homepage, campaign, or portfolio. Use open sections and deliberate entrance.
+- **mobile** — phone or tablet app screen, or a web app's mobile view (Expo/React Native, SwiftUI, Jetpack Compose, Flutter, Ionic). Follow platform patterns (iOS Human Interface Guidelines, Material 3), safe areas, thumb reach, bottom navigation, and touch targets of at least 44pt / 48dp. See `../guided-coding/references/mobile.md`.
 
 Record the classification.
 
