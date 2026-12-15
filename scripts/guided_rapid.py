@@ -271,13 +271,32 @@ def _backend_literals(repo):
     return _dedupe(out)
 
 
+def _routes_file(path):
+    try:
+        data = json.loads(_read(path) or "")
+    except ValueError:
+        raise ValueError("invalid routes file %s: not valid JSON" % path)
+    rows = data.get("routes") if isinstance(data, dict) else data
+    if not isinstance(rows, list):
+        raise ValueError("invalid routes file %s: expected a list of path "
+                         "strings or route objects" % path)
+    out = []
+    for r in rows:
+        if isinstance(r, str):
+            r = {"method": "GET", "path": r}
+        if not (isinstance(r, dict) and isinstance(r.get("path"), str)
+                and isinstance(r.get("method", "GET"), str)):
+            raise ValueError("invalid routes file %s: each entry must be a "
+                             "path string or an object with a string \"path\""
+                             % path)
+        out.append(_route(r.get("method", "GET"), r["path"],
+                          r.get("auth", False), "routes-file"))
+    return _dedupe(out)
+
+
 def discover_routes(repo, routes_file=None):
     if routes_file:
-        data = json.loads(_read(routes_file) or "[]")
-        rows = data.get("routes", data) if isinstance(data, dict) else data
-        return _dedupe([_route(r.get("method", "GET"), r.get("path", "/"),
-                               r.get("auth", False), "routes-file")
-                        for r in rows]), "routes-file"
+        return _routes_file(routes_file), "routes-file"
     found = _laravel_artisan(repo)
     if found:
         return found, "laravel-route-list"
@@ -1191,6 +1210,9 @@ def parse_args(args):
 
 
 def main(args):
+    if "--help" in args or "-h" in args:
+        print(__doc__.strip())
+        return 0
     try:
         opts = parse_args(args)
     except ValueError as e:
@@ -1207,7 +1229,12 @@ def main(args):
     opts["receipts"] = receipts
     base = opts["base_url"].rstrip("/")
     reach = http("GET", base + "/")
-    routes, source = discover_routes(opts["repo"], opts["routes"])
+    try:
+        routes, source = discover_routes(opts["repo"], opts["routes"])
+    except ValueError as e:
+        print("RAPID: FAIL %s" % e)
+        print("EVIDENCE: guided_run.py rapid -> FAIL (%s)" % e)
+        return 1
     receipt = {"tool": "guided-run rapid", "base_url": base,
                "route_source": source, "routes": routes, "layers": {},
                "viewports": {}, "features": []}

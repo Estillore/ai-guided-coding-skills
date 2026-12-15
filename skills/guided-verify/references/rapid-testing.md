@@ -17,7 +17,7 @@ Start the app first (`php artisan serve`, `npm run dev`, `python manage.py runse
 | Flag | Meaning |
 |------|---------|
 | `--layers 1,2,3` | Run a subset (default all three) |
-| `--routes FILE` | Route list JSON `[{"method":"GET","path":"/x","auth":true}]` when discovery misses routes |
+| `--routes FILE` | Route list JSON when discovery misses routes: route objects `[{"method":"GET","path":"/x","auth":true}]`, plain path strings `["/", "/about"]` (treated as GET), or a mix |
 | `--flows FILE` | Critical-flow specs (default `docs/rapid-flows.json`) |
 | `--allow-writes` | Let Layer 1 probe write endpoints and Layer 2 submit forms. Local/staging test data only |
 | `--staging` | Allow a remote **staging** host over https. Never production |

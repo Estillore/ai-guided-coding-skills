@@ -102,7 +102,7 @@
 
 - Mutating UI state directly inside a composable.
 
-### GC-04: Legacy schema refactor while the app stays live
+### GC-07: Legacy schema refactor while the app stays live
 
 **User**
 

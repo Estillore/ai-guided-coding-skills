@@ -1,5 +1,8 @@
 # Changelog
 
+## 2026-12-15 (post-merge cleanup)
+- Renumbered the duplicate database-design eval scenario GC-04 to GC-07. Added a test that every eval scenario ID is unique within its file.
+
 ## 2026-12-15 (docs freshness)
 - Added JavaScript (MDN), Python, MySQL, Tailwind CSS, shadcn/ui, and Docker rows to the Official Documentation Links table in quality-rules.md.
 - Added a Freshness rule: detect the installed version from the lockfile or manifest, follow the live official docs for that version over memory, note a lagging major once without auto-upgrading, and keep the table current through a weekly check that opens a PR.
