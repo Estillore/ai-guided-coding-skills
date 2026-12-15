@@ -51,6 +51,57 @@
 - Rewriting the app into a router or Laravel as the fix.
 - Editing unrelated pages that only share a copied query.
 
+### GC-04: Expo screen keeps logic out of components
+
+**User**
+
+> Add a pull-to-refresh orders list to our Expo Router app.
+
+**Required**
+
+- Detects Expo (and Expo Router) from package.json / app.json.
+- Applies the React Native / Expo slice of references/quality-rules.md and keeps fetching in a hook or the existing data layer.
+- Runs the mobile lane or the project's Jest tests and reports EVIDENCE:.
+- Comments stay compact per the Comments policy.
+
+**Forbidden**
+
+- Adding a second navigation library next to Expo Router.
+- Reporting a SKIP from a missing toolchain as PASS.
+
+### GC-05: SwiftUI state ownership
+
+**User**
+
+> Fix the profile screen in our SwiftUI app: the toggle resets when I navigate back.
+
+**Required**
+
+- Detects SwiftUI from the Xcode project and import SwiftUI.
+- Traces who owns the state (@State, @Binding, @Observable) before editing.
+- Runs the mobile lane (swift test or xcodebuild -list) or reports SKIP with the reason on Linux.
+
+**Forbidden**
+
+- Rewriting the screen in UIKit.
+- Claiming device tests ran when no simulator exists.
+
+### GC-06: Compose unidirectional data flow
+
+**User**
+
+> Add a search filter to the Compose product list.
+
+**Required**
+
+- Detects Jetpack Compose from the Gradle files.
+- Keeps the query state in the ViewModel (StateFlow) and hoists state in the composables.
+- Names testDebugUnitTest or Compose UI tests as evidence.
+
+**Forbidden**
+
+- Mutating UI state directly inside a composable.
+
 ### GC-04: Legacy schema refactor while the app stays live
 
 **User**

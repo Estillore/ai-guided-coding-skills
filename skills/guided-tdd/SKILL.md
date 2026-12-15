@@ -117,3 +117,5 @@ If the repo has no PHPUnit or other runner, do not invent one. The failing check
 ## When to prefer this over guided-coding
 
 Use `guided-tdd` when the human explicitly wants the Red-Green-Refactor discipline or when coverage is the primary goal. Use `guided-coding` for general feature implementation that happens to include tests.
+
+Mobile projects: pick the RED test from the stack's unit/component tools in `../guided-coding/references/mobile.md` (Jest + React Native Testing Library, Swift Testing/XCTest, JUnit + Compose UI tests, `flutter test` widget tests, Ionic framework unit tests).
