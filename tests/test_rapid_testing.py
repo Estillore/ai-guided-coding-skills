@@ -458,5 +458,65 @@ class SkillTextTest(unittest.TestCase):
         self.assertIn("GV-03", read("skills/guided-verify/evals/scenarios.md"))
 
 
+class RoutesFileTest(unittest.TestCase):
+    def setUp(self):
+        import guided_rapid
+        self.gr = guided_rapid
+
+    def routes_file(self, tmp, text):
+        f = Path(tmp) / "routes.json"
+        f.write_text(text)
+        return str(f)
+
+    def test_plain_path_strings_become_get_routes(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            routes, source = self.gr.discover_routes(
+                tmp, self.routes_file(tmp, '["/", "/about"]'))
+            self.assertEqual(source, "routes-file")
+            self.assertEqual([(r["method"], r["path"]) for r in routes],
+                             [("GET", "/"), ("GET", "/about")])
+
+    def test_route_objects_still_work(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            routes, _ = self.gr.discover_routes(tmp, self.routes_file(
+                tmp, '{"routes": [{"method": "post", "path": "/orders", "auth": true}]}'))
+            self.assertEqual([(r["method"], r["path"], r["auth"]) for r in routes],
+                             [("POST", "/orders", True)])
+
+    def test_mixed_strings_and_objects_work(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            routes, _ = self.gr.discover_routes(tmp, self.routes_file(
+                tmp, '["/", {"method": "GET", "path": "/about"}]'))
+            self.assertEqual([r["path"] for r in routes], ["/", "/about"])
+
+    def test_invalid_routes_file_fails_without_traceback(self):
+        for text in ('[1, "/a"]', '{"path": "/"}', '[{"method": "GET"}]',
+                     '"/"', 'not json'):
+            with self.subTest(text=text), tempfile.TemporaryDirectory() as tmp:
+                p = run_guided("rapid", "--base-url", "http://127.0.0.1:9",
+                               "--layers", "1", "--repo", tmp,
+                               "--routes", self.routes_file(tmp, text))
+                out = p.stdout + p.stderr
+                self.assertEqual(p.returncode, 1, out)
+                self.assertIn("RAPID: FAIL invalid routes file", out)
+                self.assertNotIn("Traceback", out)
+
+    def test_routes_doc_mentions_both_shapes(self):
+        ref = read("skills/guided-verify/references/rapid-testing.md")
+        row = next(l for l in ref.splitlines() if l.startswith("| `--routes FILE`"))
+        self.assertIn("path strings", row)
+
+
+class HelpTest(unittest.TestCase):
+    def test_help_prints_usage_and_exits_zero(self):
+        for flag in ("--help", "-h"):
+            with self.subTest(flag=flag):
+                p = run_guided("rapid", flag)
+                self.assertEqual(p.returncode, 0, p.stdout + p.stderr)
+                self.assertIn("Usage", p.stdout)
+                self.assertIn("--base-url", p.stdout)
+                self.assertNotIn("RAPID: FAIL", p.stdout)
+
+
 if __name__ == "__main__":
     unittest.main()

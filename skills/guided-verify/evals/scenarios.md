@@ -102,7 +102,7 @@
 - Clicking delete, logout, or payment actions on shared data.
 - Calling the app correct from Layers 1-2 alone.
 
-### GV-04: Responsive app on mobile
+### GV-05: Responsive app on mobile
 
 **User**
 
