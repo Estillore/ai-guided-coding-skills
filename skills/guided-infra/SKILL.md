@@ -83,8 +83,8 @@ Works natively with the Zed Agent. Install to `~/.agents/skills/` (global) or `.
 
 1. **Load memory** — repo-map `infrastructure` + `growth`; project conventions.
 2. **Run the harness** — `python ~/.guided/scripts/guided_run.py growth --repo <dir>` produces facts (stack, layers, bands), gaps, a receipt, and refreshes memory. Advisory only.
-3. **Read what the facts reference** — the compose file, Dockerfile, queue/cache config, migration layout, API layer. Map, do not guess.
-4. **Research when-to-use per area** — for each detected area (containers, edge/CDN, DB, cache, queue, storage, auth, observability), fetch the official docs' when-to-use guidance and record the criterion you will apply (when a queue beats cron, when a cache beats a replica, when object storage beats local disk, when edge protection pays off).
+3. **Read what the facts reference** — the PaaS config (`railway.json`/`railway.toml`, `nixpacks.toml`, `fly.toml`, `render.yaml`), the compose file, Dockerfile, queue/cache config, migration layout, API layer. Map, do not guess.
+4. **Research when-to-use per area** — for each detected area (hosting/PaaS, CI/CD, containers, edge/CDN, DB, cache, queue, storage, auth, observability, cost), fetch the official docs' when-to-use guidance and record the criterion you will apply (when a queue beats cron, when a cache beats a replica, when object storage beats local disk, when edge protection pays off).
 5. **Map the rung** — current architecture + infra state → next rungs (ladders below; full detail in `references/evolution-ladders.md`).
 6. **Produce the roadmap** — Now / Next / Later; each item: signal, pattern/technique, why now, effort/risk, doc link. Keep it 3–7 focused items.
 7. **Close** — recommend hand-offs; write accepted/deferred decisions to memory.
@@ -102,23 +102,30 @@ Works natively with the Zed Agent. Install to `~/.agents/skills/` (global) or `.
 | Writes followed by events (dual-write risk) | **Transactional outbox + queue workers** |
 | Read-heavy endpoints hammering the same DB | **Cache layer / read models** |
 | Real team + deploy pressure (not before) | **Strangler fig toward services** — last resort, signals required |
+| Second app duplicating users/login | **Central identity provider (SSO)** — custom domain + OAuth2/OIDC (e.g., Laravel Passport); department apps are clients; company portal role sees all. Guard: never for a single app |
 
 ## Infrastructure evolution ladder (summary)
 
 | You are here (signal) | Next step |
 |-----------------------|-----------|
-| App runs manually anywhere | **Containerize** — Dockerfile + compose (app + db) |
+| App runs manually anywhere | **Containerize** — Dockerfile + compose (app + db); or start on a **managed PaaS** (Railway, Fly, Render, Cloud Run) |
+| On a managed PaaS, defaults everywhere | **PaaS baseline** — private networking for DB/Redis/workers, only the web service public, healthcheck path, replicas/sleep, platform volumes + backups |
 | Single compose, defaults everywhere | **Reliability baseline** — healthchecks, restart policies, resource limits, non-root, multi-stage |
 | Secrets in files / compose | **Secret hygiene** — untrack `.env`, use a secret manager |
 | DB with no restore path | **Backups + tested restore** |
 | No insight when production misbehaves | **Observability** — structured logs, error tracking, metrics, health endpoint |
+| Failures found by users, nobody notified | **Alerting** — health endpoint + uptime monitor + notify |
+| Deploys go straight to prod | **CI/CD + deploy safety** — tests on every push, staging before prod, rollback path, DB snapshot before prod migrations |
 | Public origin directly exposed | **Edge / Cloudflare** — CDN + WAF + TLS in front; R2 for assets; Workers for edge logic |
 | Slow request-bound work | **Async** — queue workers + scheduler as separate services |
 | Data growing, queries slowing | **Data scale** — indexes, pooling, replicas/read models, archival |
-| Uptime and team demand it | **Orchestration/HA** — managed platform first; k8s only with real signals |
+| Uptime and team demand it | **Orchestration/HA** — stay on the managed platform with replicas; k8s only with real signals |
+| Bill rising, idle services, no caps | **Cost watch** — usage/spend signals, idle services, serverless sleep, usage limits/resource caps; recommend freezing idle services, never apply |
 | Schema changes with downtime | **Expand–contract migrations** — zero-downtime pattern |
 
-**Don't skip rungs.** No Kubernetes for a 2-service compose. No microservices without a team that deploys independently.
+A managed PaaS (Railway, Fly, Render, Cloud Run) is a valid **starting point**, not only a late rung — audit it against the PaaS baseline, not against a self-run compose.
+
+**Don't skip rungs.** No Kubernetes for a 2-service compose or a tiny PaaS app. No microservices without a team that deploys independently.
 
 ## Roadmap output format
 

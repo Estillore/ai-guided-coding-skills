@@ -55,14 +55,30 @@ Each rung lists: **signal** (what you observe), **pattern** (the named technique
 - Next: **Strangler fig** — peel one capability at a time behind the existing API.
 - Guard: services multiply operational cost; only with signals.
 
+### Rung 9 — Multiple apps, one login (Google-style)
+- Signal: a second app duplicating users/auth (its own `users` table, login, password reset, 2FA) — e.g., department apps for Sales and IT plus a company-wide portal.
+- Next: **Central identity provider (SSO)** — buy a custom domain first; one identity app on `accounts.<domain>` speaks OAuth2/OIDC (e.g., Laravel Passport) and owns users, departments, and roles. Department apps on `sales.<domain>`, `it.<domain>` are OAuth clients that only show their own department's data. The company portal on `<domain>` is limited to roles such as management and shows every department.
+- Shortcut: a shared session cookie on the parent domain (`.example.com`). Coupling cost: every app must share the session store, `APP_KEY`, framework version, and user table, so adding an app in another stack is hard.
+- Guard: do not build SSO for a single app; add the identity provider when the second app appears.
+
 ---
 
 ## 2. Infrastructure ladder
 
 ### Rung 0 — Nothing
 - Signal: no Dockerfile, environment-specific setup scripts.
-- Next: **Containerize** — Dockerfile + compose (app + db), env via variables.
+- Next: **Containerize** — Dockerfile + compose (app + db), env via variables. A **managed PaaS** (Railway, Fly, Render, Cloud Run) is an equally valid start: the platform builds and runs the app, so audit the PaaS baseline (Rung 1P) instead of compose.
 - Guard: static sites can go straight to a platform/CDN.
+
+### Rung 1P — Managed PaaS baseline (starting point)
+- Signal: hosted on Railway, Fly, Render, or Cloud Run — `railway.json`/`railway.toml`, `nixpacks.toml`, `fly.toml`, `render.yaml`, or a `*.up.railway.app` domain (harness fact `paas`).
+- Next: **PaaS baseline**
+  - Private networking for DB, Redis, and workers (Railway: `<service>.railway.internal`); only the web service gets a public domain. A public TCP proxy on a database is an exposure to justify, not a default.
+  - Healthcheck path on the web service so bad deploys never take traffic.
+  - Replicas for uptime; serverless (formerly app sleeping) for services that idle.
+  - Persistent data on platform volumes, with platform volume backups and a tested restore.
+- Guard: do not rebuild a self-run compose/VM setup for an app the platform already runs well.
+- Docs: https://docs.railway.com/networking/private-networking · https://docs.railway.com/deployments/healthchecks · https://docs.railway.com/deployments/scaling · https://docs.railway.com/deployments/serverless · https://docs.railway.com/volumes/backups · https://docs.railway.com/networking/tcp-proxy
 
 ### Rung 1 — Single compose
 - Signal: compose exists; services use image defaults.
@@ -84,6 +100,18 @@ Each rung lists: **signal** (what you observe), **pattern** (the named technique
 - Next: **Structured logs + error tracking + health endpoint** (+ metrics when traffic grows).
 - Guard: hobby apps can start with logging only.
 
+### Rung 4b — Alerting
+- Signal: logs and error tracking exist, but outages are still reported by users; no one is notified.
+- Next: **Health endpoint + external uptime monitor + notify** (email, chat, or webhook on downtime and failed deploys).
+- Guard: alert on symptoms users feel (down, error rate), not on every log line.
+- Docs: https://docs.railway.com/observability/webhooks · https://docs.railway.com/platform/production-readiness-checklist
+
+### Rung 4c — CI/CD and deploy safety
+- Signal: no CI workflow, tests not run on push, deploys go straight to production, no known rollback.
+- Next: **Deploy safety** — automated tests on every push (CI/CD); a staging environment before prod; a known rollback path (previous deployment); a DB snapshot before migrations on prod.
+- Guard: a solo hobby project can start with tests on push + rollback; staging earns its cost once real users depend on prod.
+- Docs: https://docs.railway.com/deployments/github-autodeploys (Wait for CI) · https://docs.railway.com/environments · https://docs.railway.com/deployments/deployment-actions (rollback) · https://docs.railway.com/deployments/pre-deploy-command
+
 ### Rung 5 — Edge / Cloudflare
 - Signal: origin directly exposed; assets served by app; no WAF/CDN.
 - Next: **Cloudflare in front** — DNS + TLS, WAF rules, cache; R2 for large/static assets; Workers for edge logic when it truly belongs at the edge.
@@ -101,8 +129,15 @@ Each rung lists: **signal** (what you observe), **pattern** (the named technique
 
 ### Rung 8 — Orchestration / HA
 - Signal: uptime requirements, multiple nodes, real ops capacity.
-- Next: **Managed platform first** (Railway/Fly/Cloud Run/etc. or Cloudflare Containers), k8s only with a team that can run it.
-- Guard: k8s without ops capacity is a downgrade.
+- Next: **Stay on the managed platform** (Railway/Fly/Render/Cloud Run or Cloudflare Containers) and add replicas; k8s only with a team that can run it.
+- Guard: k8s without ops capacity is a downgrade. Never recommend Kubernetes for a tiny PaaS app.
+
+### Rung 8b — Cost watch
+- Signal: monthly bill above plan or rising; idle or no-traffic services; every service always on; no usage limit or resource caps.
+- Next: **Cost watch** — read usage/spend per project and service; flag idle services; serverless sleep for low-traffic services; set usage limits and replica resource caps.
+- Action: **recommend freezing idle services; never freeze, delete, or change anything** without the human's explicit approval.
+- Guard: do not trade away backups, staging, or healthchecks to save money.
+- Docs: https://docs.railway.com/pricing/cost-control · https://docs.railway.com/projects/project-usage · https://docs.railway.com/deployments/serverless
 
 ### Rung 9 — Zero-downtime migrations
 - Signal: schema changes ship with downtime or deploy freezes.
@@ -126,10 +161,11 @@ Each rung lists: **signal** (what you observe), **pattern** (the named technique
 
 1. Secrets out of source (untrack, rotate, env/manager).
 2. Least-privilege DB users; no root DB in the app service.
-3. Edge protection (WAF/rate limiting) when public.
-4. Dependency audits in CI (language SCA + react-doctor/supply chain for Node).
-5. Backup encryption + access review.
-6. AuthZ checks at server boundaries (guided-review verifies).
+3. **App-layer rate limiting** on login and expensive endpoints, even behind an edge — edge protection (WAF/rate limiting) is added when public, not a substitute.
+4. Dependency audits in CI (language SCA + react-doctor/supply chain for Node) plus container **image scanning** for known CVEs.
+5. **Sealed secrets** on the platform (Railway sealed variables) for production credentials; sealed values are not copied to PR or duplicated environments.
+6. Backup encryption + access review.
+7. AuthZ checks at server boundaries (guided-review verifies).
 
 ---
 
@@ -146,6 +182,8 @@ time** — the docs are the standard, this table is the checklist of what to loo
 | Edge/WAF/CDN vs origin hardening | Public traffic, bots, global users, static cacheability | Internal app, no public surface — harden the origin instead | Edge provider docs (WAF, cache rules, TLS) |
 | Managed DB vs self-hosted | No DBA capacity, backups/HA needed fast | Regulatory pinning, exotic tuning, existing ops team | Managed DB docs (SLA, backup, failover terms) |
 | Containers vs serverless vs plain VM | Reproducible envs, multi-service, portable deploys | Event-driven spiky work → serverless; single static site → platform/VM | Runtime docs (cold starts, limits, pricing model) |
+| Managed PaaS vs self-run VM/compose | Small team, no ops capacity, platform features (private network, backups, rollback) suffice | Regulatory pinning, custom networking, or an ops team already running servers | PaaS docs (limits, pricing, backups) |
+| Central identity (SSO) vs shared cookie vs separate logins | Two or more apps need one login, or apps use different stacks → central OAuth2/OIDC provider | Same framework + shared DB, short-lived internal tool → shared cookie may do; one app → separate login is fine | OAuth2/OIDC provider docs (e.g., Laravel Passport), auth framework docs |
 | Monorepo vs single app vs split repos | Shared code + atomic cross-cutting changes, one team | Independent deploy cadences and ownership → split (with versioned contracts) | Tooling docs (workspaces, CI partitioning) |
 | Multi-stage vs single-stage build | Slow installs, large base images, secret-free final layers | Tiny interpreted app with no build step — keep it simple | Docker docs (build cache, layer best practices) |
 
