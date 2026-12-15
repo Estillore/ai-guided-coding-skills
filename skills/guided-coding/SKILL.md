@@ -78,7 +78,7 @@ guided-docs → guided-plan → guided-coding → guided-refactoring → guided-
 ```
 Recommend `guided-refactoring` after coding, then stop. Do not auto-chain. Harness Power Mode activates passively inside guided-coding when agentic strength is needed.
 
-pstack playbooks pair well with this workflow; the guided ownership contract (AI shows, human types) still applies.
+pstack playbooks pair well with this workflow. When the human wants to learn or type the code themselves, hand off to `guided-buddy`, where the human types.
 
 ## Project Memory (self-regenerative)
 

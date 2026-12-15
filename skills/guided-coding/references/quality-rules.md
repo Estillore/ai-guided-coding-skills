@@ -44,7 +44,7 @@ Apply only the rules that match the detected language or framework. Keep them sh
 - Fail fast. Throw exceptions or return clear error values.
 - For Laravel: follow official Laravel docs for the detected major version (routing, Eloquent, validation, queues, middleware, etc.). Prefer Eloquent conventions and form requests when the project uses them. Use database constraints for invariants when possible.
 
-## Rust / Laravel Rust (when Cargo.toml or Laravel Rust markers present)
+## Rust / Laravel Rust (Rust when Cargo.toml is present; Laravel Rust when Laravel markers are also present)
 
 - Prefer `Result` and `Option` over panics. Avoid `.unwrap()` / `.expect()` on production paths unless the invariant is truly impossible to violate.
 - Use `?` for error propagation. Prefer structured errors over stringly-typed ones when the project already does.
@@ -52,7 +52,7 @@ Apply only the rules that match the detected language or framework. Keep them sh
 - Use the type system for invariants (newtypes, enums).
 - For Laravel Rust: follow the official Laravel Rust documentation and conventions (file-based routes, `#[model]`, `#[validate]` / input structs, `#[job]`, workflows, Inertia, etc.). Leverage compile-time checks for columns, validation, and authorization. Use the provided macros and typed query helpers. Keep the async style of Axum + Tokio. Official docs take priority over generic Rust patterns when they differ.
 
-## Go / Laravel Go (when go.mod or Laravel Go markers present)
+## Go / Laravel Go (Go when go.mod is present; Laravel Go when Laravel markers are also present)
 
 - Check and handle every error. Prefer wrapping with `%w` for context.
 - Pass and respect `context.Context` for cancellation and deadlines.
@@ -89,7 +89,7 @@ Detect from:
 - `package.json` / `tsconfig.json` → JS/TS / React / Next.js
 - `composer.json` → PHP / Laravel PHP
 - `Cargo.toml` + Laravel markers (`laravel new --rust`, Axum/Tokio usage, `laravel` crate) → Laravel Rust
-- `go.mod` + Laravel markers (`laravel new --go`, net/http style, Laravel Go packages) → Laravel Go
+- `go.mod` + Laravel markers (`laravel new --go`, `routes/` + `services/services.go` layout, Laravel Go packages) → Laravel Go
 - Other languages: apply language-agnostic rules + official documentation of that language/framework. Prefer the project’s existing style.
 
 Record the detected framework + major version + “source of standards: official docs” in project memory.
@@ -100,7 +100,7 @@ Always prefer the current official documentation of the detected framework over 
 
 | Framework | Official docs (start here) | Notes |
 |-----------|----------------------------|-------|
-| **Laravel PHP** | https://laravel.com/docs/13.x | Use the matching major version (12.x, 13.x, etc.) detected from `composer.json` / `composer.lock`. Current stable is 13.x. |
+| **Laravel PHP** | https://laravel.com/php/docs/13.x | Use the matching major version (12.x, 13.x, etc.) detected from `composer.json` / `composer.lock`. Current stable is 13.x. |
 | **Laravel Rust** | https://laravel.com/rust/docs | 0.x beta. Official source of truth for Axum/Tokio-based Laravel Rust conventions. |
 | **Laravel Go** | https://laravel.com/go/docs | 0.x beta. Official source of truth for net/http-based Laravel Go conventions. |
 | **Next.js** | https://nextjs.org/docs | Match the major version in the project. |

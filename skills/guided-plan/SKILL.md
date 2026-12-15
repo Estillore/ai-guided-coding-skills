@@ -407,5 +407,5 @@ Refunds, partial cancellation, admin override.
 
 ## Resources
 
-- Reuse Ponytail ladder and quality rules from guided-coding.
+- Reuse Ponytail ladder and quality rules from guided-coding (`../guided-coding/references/quality-rules.md`).
 - Project memory is the main long-lived knowledge store.

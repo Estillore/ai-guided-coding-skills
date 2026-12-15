@@ -251,5 +251,5 @@ guided-docs → guided-refactoring → guided-verify
 
 ## Resources
 
-- Reuse Ponytail and quality rules from guided-coding.
+- Reuse Ponytail and quality rules from guided-coding (`../guided-coding/references/quality-rules.md`).
 - Project memory should eventually record the project’s real test and CI commands so verification stays fast and accurate.
