@@ -129,6 +129,7 @@ Uses code-reviewer style thinking:
 - **Layer discipline** — controllers/handlers must not touch repositories or the DB directly; domain must stay framework-free (no HTTP/ORM imports in domain code). Flag the exact `use`/import line.
 - **DTO discipline** — API boundaries accept/return DTOs or explicit shapes, never persistence entities; a renamed field that a consumer reads is CRITICAL.
 - **Missing database invariants** — domain rules that must always hold (exactly one owner, unique email, non-negative balance, etc.) but are only enforced in application code. Prefer DB constraints.
+- **Schema smells** — when migrations or schema files change, flag design smells against `../guided-coding/references/database-design.md`; `guided_run.py db-audit` can supply evidence (findings are possible, not proven).
 - **Missing Transactional Outbox** — when a write is followed by an event publish (WebSocket, queue, EventBus) without an outbox, flag the crash window.
 
 ### 2. Security review

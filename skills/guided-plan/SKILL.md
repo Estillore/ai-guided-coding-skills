@@ -409,4 +409,5 @@ Refunds, partial cancellation, admin override.
 
 - Reuse Ponytail ladder and quality rules from guided-coding (`../guided-coding/references/quality-rules.md`).
 - Mobile plans: name the stack, its test commands, and any device or store-build step from `../guided-coding/references/mobile.md`.
+- Schema design and schema refactor phases follow `../guided-coding/references/database-design.md` (design step, standards, live refactor playbook); run `db-audit` to find legacy smells.
 - Project memory is the main long-lived knowledge store.

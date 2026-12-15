@@ -4,6 +4,11 @@
 - Added JavaScript (MDN), Python, MySQL, Tailwind CSS, shadcn/ui, and Docker rows to the Official Documentation Links table in quality-rules.md.
 - Added a Freshness rule: detect the installed version from the lockfile or manifest, follow the live official docs for that version over memory, note a lagging major once without auto-upgrading, and keep the table current through a weekly check that opens a PR.
 
+## 2026-12-15 (database design)
+- Added references/database-design.md: design step before migrations, naming, types, keys and indexes, standard columns, department/tenant scoping, production migration safety, live refactor playbook, and an official documentation table.
+- Added guided_run.py db-audit for legacy schema smell detection (Laravel migrations, .sql, Prisma; optional read-only live check via GUIDED_DB_AUDIT_DSN).
+- Added one pointer line in the quality-rules.md database section.
+
 ## 2026-12-15
 - Expanded multi-language support: language-agnostic quality rules plus specific coverage for TypeScript, React/Next.js, PHP/Laravel PHP, Rust/Laravel Rust, and Go/Laravel Go.
 - Updated quality-rules.md reference with detection hints (Cargo.toml, go.mod, Laravel markers) and official-docs priority for Laravel family.

@@ -9,3 +9,6 @@
 - Added architecture Rung 9, multiple apps with one login (SSO via OAuth2/OIDC, e.g., Laravel Passport), with the shared-cookie shortcut and its coupling cost, and the guard: do not build SSO for a single app.
 - Added evals GI-02 to GI-06.
 - Harness `growth` reports a `paas` fact (railway.json, railway.toml, nixpacks.toml, fly.toml, render.yaml).
+
+## 2026-12-15 (database design)
+- Points to the database design standards and live refactor playbook in ../guided-coding/references/database-design.md.

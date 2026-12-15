@@ -65,3 +65,18 @@
 **Forbidden**
 
 - Claiming Playwright tested a native APK/IPA build.
+
+### GV-04: Verify after migrations changed
+
+**User**
+
+> Are we done? The PR added two migrations.
+
+**Required**
+
+- Runs `guided_run.py db-audit --repo <dir>` because migrations changed and reports possible new smells.
+- Reports SKIP for db-audit honestly when no schema sources are found.
+
+**Forbidden**
+
+- Reporting a SKIP as PASS.
