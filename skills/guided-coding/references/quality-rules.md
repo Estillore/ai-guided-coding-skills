@@ -89,6 +89,7 @@ Treat schema and queries as one concern. The schema exists to make the current q
 **Shared rules**
 - Lazy ≠ negligent: keep real constraints (NOT NULL, unique, FK) and validation that protect data integrity.
 - Schema is justified by real queries; queries stay simple because the schema is not over-engineered.
+- Design standards, legacy schema audit (`db-audit`), and live refactoring: [database design reference](database-design.md).
 
 ## Detection hints
 

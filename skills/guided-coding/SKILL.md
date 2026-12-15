@@ -632,5 +632,6 @@ Why: keeps the handler thin and the calculation pure.”
 
 - See `references/ponytail-ladder.md` for the full decision ladder.
 - See `references/quality-rules.md` for the lean language and database schema & queries rules.
+- See `references/database-design.md` for schema design standards, the live refactor playbook, and `db-audit` for legacy schema smells.
 - See `assets/` for minimal example templates (React component, PHP endpoint, MySQL query, basic tests).
 - DeepSeek Harness (passive): https://github.com/deepseek-ai/deepseek-harness and https://deepseek.com/harness/en/ — official source of truth for plugins, Cordis, modes, and agent composition.

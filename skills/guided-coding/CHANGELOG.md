@@ -1,5 +1,10 @@
 # Changelog
 
+## 2026-12-15 (database design)
+- Added references/database-design.md: design step before migrations, naming, types, keys and indexes, standard columns, department/tenant scoping, production migration safety, live refactor playbook, and an official documentation table.
+- Added guided_run.py db-audit for legacy schema smell detection (Laravel migrations, .sql, Prisma; optional read-only live check via GUIDED_DB_AUDIT_DSN).
+- Added one pointer line in the quality-rules.md database section.
+
 ## 2026-12-15
 - Expanded multi-language support: language-agnostic quality rules plus specific coverage for TypeScript, React/Next.js, PHP/Laravel PHP, Rust/Laravel Rust, and Go/Laravel Go.
 - Updated quality-rules.md reference with detection hints (Cargo.toml, go.mod, Laravel markers) and official-docs priority for Laravel family.

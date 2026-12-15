@@ -252,4 +252,5 @@ guided-docs → guided-refactoring → guided-verify
 ## Resources
 
 - Reuse Ponytail and quality rules from guided-coding (`../guided-coding/references/quality-rules.md`).
+- When migrations or schema files changed, run `python ~/.guided/scripts/guided_run.py db-audit --repo <dir>` and report new possible smells against `../guided-coding/references/database-design.md` in the evidence.
 - Project memory should eventually record the project’s real test and CI commands so verification stays fast and accurate.

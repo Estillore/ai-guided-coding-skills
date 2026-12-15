@@ -84,6 +84,16 @@ Commands:
         same shared root for one.
     init [--repo DIR]
         Scaffold docs/repo-map.json from detected project facts.
+    db-audit [--repo DIR] [--receipts DIR]
+        Legacy schema audit: read Laravel migrations, .sql schema/dump
+        files, and Prisma schemas, then report possible design smells
+        (no primary key, *_id without FK or index, float money, text
+        dates, missing timestamps, non-unique email, mixed naming,
+        utf8 charset, wide tables, nullable *_id) with a suggested
+        refactor from the database-design playbook. If the
+        GUIDED_DB_AUDIT_DSN env var is set (sqlite:/// or mysql://),
+        also read the live schema with read-only queries. Advisory:
+        always exit 0. A live check that did not run reports SKIP.
 
 Command auto-detection (no config needed, override via repo-map.json
 test_commands): composer.json scripts, package.json scripts,deptrac/pest/
@@ -2905,6 +2915,748 @@ def cmd_php_trace(args):
 
 
 
+
+# ---------------------------------------------------------------- db-audit
+
+DB_AUDIT_DSN_ENV = "GUIDED_DB_AUDIT_DSN"
+DB_WIDE_TABLE_COLUMNS = 40
+DB_SKIP_DIRS = WALK_SKIP | {"storage", "tests", "test", "guided-receipts"}
+DB_MONEY_WORDS = ("price", "amount", "total", "balance", "cost", "salary",
+                  "pay", "fee", "wage", "subtotal", "paid")
+DB_NOT_MONEY_WORDS = ("rate", "percent", "qty", "quantity", "hours", "count",
+                      "weight", "score", "ratio", "latitude", "longitude",
+                      "lat", "lng")
+DB_IDENTITY_WORDS = ("email", "username", "user_name")
+DB_OPTIONAL_ID_PREFIXES = ("parent", "deleted", "approved", "created",
+                           "updated", "manager", "referred", "supervisor")
+DB_PLAYBOOK = "skills/guided-coding/references/database-design.md"
+
+DB_RULES = {
+    "no-primary-key": ("high", "add a primary key", "keys-and-indexes"),
+    "float-money": ("high", "change float to decimal", "change-a-type"),
+    "id-without-fk": ("medium", "add an FK to dirty data", "add-an-fk-to-dirty-data"),
+    "id-without-index": ("medium", "add an index on the *_id column", "keys-and-indexes"),
+    "date-as-text": ("medium", "change a type (text date to DATE/DATETIME)", "change-a-type"),
+    "no-unique-identity": ("medium", "add a unique constraint after removing duplicates", "keys-and-indexes"),
+    "charset-not-utf8mb4": ("medium", "convert the table to utf8mb4 online", "production-migration-safety"),
+    "missing-timestamps": ("low", "add created_at/updated_at", "standard-columns"),
+    "mixed-naming": ("low", "rename a column", "rename-a-column"),
+    "wide-table": ("low", "split a table", "split-a-table"),
+    "nullable-id": ("low", "add NOT NULL after fixing NULLs", "add-not-null"),
+}
+
+
+def _db_words(name):
+    s = re.sub(r"([a-z0-9])([A-Z])", r"\1_\2", name).lower()
+    return [w for w in re.split(r"[^a-z0-9]+", s) if w]
+
+
+def _db_new_table(name, source):
+    return {"name": name, "columns": {}, "pk": set(), "indexes": [],
+            "unique_indexes": [], "fks": set(), "charset": None, "source": source}
+
+
+def _db_new_column(name, type_, nullable=True):
+    return {"name": name, "type": (type_ or "").lower(), "nullable": nullable,
+            "unique": False, "pk": False}
+
+
+def _db_add_column(table, col):
+    table["columns"][col["name"]] = col
+    if col["pk"]:
+        table["pk"].add(col["name"])
+    if col["unique"]:
+        table["unique_indexes"].append([col["name"]])
+
+
+def _db_add_unique(table, names):
+    table["indexes"].append(names)
+    table["unique_indexes"].append(names)
+    if len(names) == 1 and names[0] in table["columns"]:
+        table["columns"][names[0]]["unique"] = True
+
+
+def _db_laravel_files(repo):
+    d = os.path.join(repo, "database", "migrations")
+    if not os.path.isdir(d):
+        return []
+    return [os.path.join(d, f) for f in sorted(os.listdir(d)) if f.endswith(".php")]
+
+
+def _db_walk_files(repo, exts):
+    found = []
+    for root, dirs, files in os.walk(repo):
+        dirs[:] = sorted(d for d in dirs if d not in DB_SKIP_DIRS and not d.startswith("."))
+        for fn in sorted(files):
+            if os.path.splitext(fn)[1].lower() in exts:
+                found.append(os.path.join(root, fn))
+    return found[:200]
+
+
+def _db_split_top(text):
+    parts, depth, quote, cur = [], 0, None, []
+    for ch in text:
+        if quote:
+            cur.append(ch)
+            if ch == quote:
+                quote = None
+            continue
+        if ch in "'\"":
+            quote = ch
+        elif ch in "([":
+            depth += 1
+        elif ch in ")]":
+            depth -= 1
+        if ch == "," and depth == 0:
+            parts.append("".join(cur))
+            cur = []
+        else:
+            cur.append(ch)
+    parts.append("".join(cur))
+    return [p.strip() for p in parts if p.strip()]
+
+
+def _db_balanced(text, start):
+    depth, quote = 0, None
+    for i in range(start, len(text)):
+        ch = text[i]
+        if quote:
+            if ch == quote and text[i - 1] != "\\":
+                quote = None
+            continue
+        if ch in "'\"":
+            quote = ch
+        elif ch == "(":
+            depth += 1
+        elif ch == ")":
+            depth -= 1
+            if depth == 0:
+                return text[start + 1:i]
+    return text[start + 1:]
+
+
+def _db_names(argtext):
+    argtext = argtext.strip()
+    if argtext.startswith("["):
+        return re.findall(r"['\"]([^'\"]+)['\"]", argtext)
+    m = re.match(r"['\"]([^'\"]+)['\"]", argtext)
+    return [m.group(1)] if m else []
+
+
+LARAVEL_TYPES = {
+    "id": "bigint", "increments": "int", "bigIncrements": "bigint",
+    "foreignId": "bigint", "foreignUuid": "uuid", "foreignUlid": "ulid",
+    "uuid": "uuid", "ulid": "ulid", "string": "varchar", "char": "char",
+    "text": "text", "mediumText": "text", "longText": "text",
+    "integer": "int", "unsignedInteger": "int", "bigInteger": "bigint",
+    "unsignedBigInteger": "bigint", "smallInteger": "smallint",
+    "unsignedSmallInteger": "smallint", "tinyInteger": "tinyint",
+    "mediumInteger": "int", "boolean": "boolean", "float": "float",
+    "double": "double", "decimal": "decimal", "unsignedDecimal": "decimal",
+    "date": "date", "dateTime": "datetime", "dateTimeTz": "datetime",
+    "timestamp": "timestamp", "timestampTz": "timestamp", "time": "time",
+    "json": "json", "jsonb": "json", "enum": "enum",
+}
+LARAVEL_PK_METHODS = {"id", "increments", "bigIncrements"}
+LARAVEL_AUTO_INDEX = {"foreignId", "foreignUuid", "foreignUlid"}
+
+
+def _db_laravel_up(text):
+    m = re.search(r"function\s+up\s*\(", text)
+    if not m:
+        return text
+    d = re.search(r"function\s+down\s*\(", text[m.end():])
+    return text[m.end(): m.end() + d.start()] if d else text[m.end():]
+
+
+def parse_laravel_migrations(paths, repo):
+    tables = {}
+    call_re = re.compile(
+        r"Schema::(create|table)\(\s*['\"]([^'\"]+)['\"]|\$table->(\w+)\s*\(|"
+        r"\$table->charset\s*=\s*['\"]([^'\"]+)['\"]")
+    for path in paths:
+        rel = os.path.relpath(path, repo).replace("\\", "/")
+        text = _db_laravel_up(_read(path))
+        text = re.sub(r"//[^\n]*|/\*.*?\*/", "", text, flags=re.S)
+        table = None
+        for m in call_re.finditer(text):
+            if m.group(1):
+                name = m.group(2).split(".")[-1]
+                if m.group(1) == "create" or name not in tables:
+                    tables[name] = _db_new_table(name, rel)
+                table = tables[name]
+                continue
+            if m.group(4):
+                if table is not None:
+                    table["charset"] = m.group(4).lower()
+                continue
+            if table is None:
+                continue
+            method = m.group(3)
+            args = _db_split_top(_db_balanced(text, m.end() - 1))
+            stmt_end = text.find(";", m.end())
+            chain = text[m.end(): stmt_end if stmt_end != -1 else len(text)]
+            cols = table["columns"]
+            if method in LARAVEL_TYPES:
+                names = _db_names(args[0]) if args else []
+                if method in LARAVEL_PK_METHODS and not names:
+                    names = ["id"]
+                if method in ("uuid", "ulid") and not names:
+                    names = [method]
+                for n in names:
+                    col = _db_new_column(n, LARAVEL_TYPES[method],
+                                         "->nullable(" in chain)
+                    if method in LARAVEL_PK_METHODS or "->primary(" in chain:
+                        col["pk"], col["nullable"] = True, False
+                    _db_add_column(table, col)
+                    if "->unique(" in chain:
+                        _db_add_unique(table, [n])
+                    if method in LARAVEL_AUTO_INDEX or "->index(" in chain:
+                        table["indexes"].append([n])
+                    if method in LARAVEL_AUTO_INDEX and "->constrained(" in chain:
+                        table["fks"].add(n)
+            elif method in ("morphs", "nullableMorphs", "uuidMorphs",
+                            "nullableUuidMorphs", "ulidMorphs", "nullableUlidMorphs"):
+                names = _db_names(args[0]) if args else []
+                if names:
+                    col = _db_new_column(names[0] + "_id", "bigint",
+                                         method.startswith("nullable"))
+                    _db_add_column(table, col)
+                    table["indexes"].append([names[0] + "_id"])
+                    table.setdefault("morphs", set()).add(names[0] + "_id")
+                    _db_add_column(table, _db_new_column(names[0] + "_type", "varchar",
+                                                         method.startswith("nullable")))
+            elif method == "timestamps":
+                for n in ("created_at", "updated_at"):
+                    _db_add_column(table, _db_new_column(n, "timestamp"))
+            elif method in ("primary", "unique", "index"):
+                names = _db_names(args[0]) if args else []
+                if method == "primary":
+                    table["pk"].update(names)
+                elif method == "unique" and names:
+                    _db_add_unique(table, names)
+                elif names:
+                    table["indexes"].append(names)
+            elif method == "foreign":
+                names = _db_names(args[0]) if args else []
+                table["fks"].update(names)
+                table["indexes"].append(names)
+            elif method in ("dropColumn", "dropForeign"):
+                for n in (_db_names(args[0]) if args else []):
+                    if method == "dropColumn":
+                        cols.pop(n, None)
+                        table["pk"].discard(n)
+                    else:
+                        table["fks"].discard(n)
+            elif method == "renameColumn" and len(args) >= 2:
+                old, new = _db_names(args[0]), _db_names(args[1])
+                if old and new and old[0] in cols:
+                    col = cols.pop(old[0])
+                    col["name"] = new[0]
+                    cols[new[0]] = col
+                    if old[0] in table["pk"]:
+                        table["pk"].discard(old[0])
+                        table["pk"].add(new[0])
+        for dm in re.finditer(r"Schema::drop(?:IfExists)?\(\s*['\"]([^'\"]+)['\"]", text):
+            tables.pop(dm.group(1).split(".")[-1], None)
+        for rm in re.finditer(r"Schema::rename\(\s*['\"]([^'\"]+)['\"]\s*,\s*['\"]([^'\"]+)['\"]", text):
+            if rm.group(1) in tables:
+                t = tables.pop(rm.group(1))
+                t["name"] = rm.group(2)
+                tables[rm.group(2)] = t
+    return tables
+
+
+SQL_CONSTRAINT_START = re.compile(
+    r"^(constraint|primary\s+key|unique|key|index|foreign\s+key|fulltext|spatial|check)\b", re.I)
+
+
+def _db_paren_names(item):
+    m = re.search(r"\(([^)]*)\)", item)
+    if not m:
+        return []
+    return [c.strip().strip(SQL_QUOTES).split("(")[0].strip().strip(SQL_QUOTES)
+            for c in m.group(1).split(",") if c.strip()]
+
+
+SQL_QUOTES = "BT\"[]".replace("BT", chr(96))
+
+
+def _db_sql_name(raw):
+    return raw.strip().strip(SQL_QUOTES).split(".")[-1].strip(SQL_QUOTES)
+
+
+def parse_sql_schema(paths, repo):
+    tables = {}
+    for path in paths:
+        rel = os.path.relpath(path, repo).replace("\\", "/")
+        text = _read(path)
+        text = re.sub(r"/\*!?\d*\s*(.*?)\*/", r"\1", text, flags=re.S)
+        text = re.sub(r"--[^\n]*|^#[^\n]*", "", text, flags=re.M)
+        for m in re.finditer(
+                r"CREATE\s+TABLE\s+(?:IF\s+NOT\s+EXISTS\s+)?([^\s(]+)\s*\(", text, re.I):
+            name = _db_sql_name(m.group(1))
+            body = _db_balanced(text, m.end() - 1)
+            tail_end = text.find(";", m.end() + len(body))
+            tail = text[m.end() + len(body): tail_end if tail_end != -1 else len(text)]
+            table = _db_new_table(name, rel)
+            cm = re.search(r"(?:DEFAULT\s+)?(?:CHARSET|CHARACTER\s+SET)\s*=?\s*(\w+)", tail, re.I)
+            if cm:
+                table["charset"] = cm.group(1).lower()
+            for item in _db_split_top(body):
+                if SQL_CONSTRAINT_START.match(item):
+                    names = _db_paren_names(item)
+                    head = item.lower().split("(")[0]
+                    if re.search(r"primary\s+key", head):
+                        table["pk"].update(names)
+                    elif "foreign" in head:
+                        table["fks"].update(names)
+                        table["indexes"].append(names)
+                    elif "unique" in head:
+                        _db_add_unique(table, names)
+                    elif not head.startswith("check"):
+                        table["indexes"].append(names)
+                    continue
+                parts = item.split(None, 2)
+                if len(parts) < 2:
+                    continue
+                cname = parts[0].strip(SQL_QUOTES)
+                rest = item[len(parts[0]):].lower()
+                col = _db_new_column(cname, parts[1], "not null" not in rest)
+                if re.search(r"\bprimary\s+key\b", rest):
+                    col["pk"], col["nullable"] = True, False
+                if re.search(r"\breferences\b", rest):
+                    table["fks"].add(cname)
+                    table["indexes"].append([cname])
+                _db_add_column(table, col)
+                if re.search(r"\bunique\b", rest):
+                    _db_add_unique(table, [cname])
+            tables[name] = table
+        for m in re.finditer(r"ALTER\s+TABLE\s+(?:ONLY\s+)?([^\s]+)\s+(.*?);", text, re.I | re.S):
+            name = _db_sql_name(m.group(1))
+            table = tables.get(name)
+            if table is None:
+                continue
+            for clause in _db_split_top(m.group(2)):
+                low = clause.lower()
+                names = _db_paren_names(clause)
+                if not low.startswith("add"):
+                    ccm = re.search(r"(?:character\s+set|charset)\s*=?\s*(\w+)", low)
+                    if ccm:
+                        table["charset"] = ccm.group(1)
+                    continue
+                if re.search(r"primary\s+key", low):
+                    table["pk"].update(names)
+                elif "foreign" in low:
+                    table["fks"].update(names)
+                    table["indexes"].append(names)
+                elif "unique" in low and names:
+                    _db_add_unique(table, names)
+                elif re.search(r"add\s+(index|key)", low) and names:
+                    table["indexes"].append(names)
+        for m in re.finditer(
+                r"CREATE\s+(UNIQUE\s+)?INDEX\s+\S+\s+ON\s+([^\s(]+)\s*\(", text, re.I):
+            name = _db_sql_name(m.group(2))
+            if name in tables:
+                names = _db_paren_names("(" + _db_balanced(text, m.end() - 1) + ")")
+                if m.group(1):
+                    _db_add_unique(tables[name], names)
+                else:
+                    tables[name]["indexes"].append(names)
+    return tables
+
+
+def parse_prisma_schema(paths, repo):
+    tables = {}
+    for path in paths:
+        rel = os.path.relpath(path, repo).replace("\\", "/")
+        text = re.sub(r"//[^\n]*", "", _read(path))
+        for m in re.finditer(r"\bmodel\s+(\w+)\s*\{(.*?)\}", text, re.S):
+            table = _db_new_table(m.group(1), rel)
+            for raw in m.group(2).splitlines():
+                line = raw.strip()
+                mm = re.match(r"@@(id|unique|index)\(\s*\[([^\]]*)\]", line)
+                if mm:
+                    names = [n.strip() for n in mm.group(2).split(",") if n.strip()]
+                    if mm.group(1) == "id":
+                        table["pk"].update(names)
+                    elif mm.group(1) == "unique":
+                        _db_add_unique(table, names)
+                    else:
+                        table["indexes"].append(names)
+                    continue
+                parts = line.split()
+                if len(parts) < 2 or line.startswith("@@"):
+                    continue
+                fname, ftype, attrs = parts[0], parts[1], " ".join(parts[2:])
+                rm = re.search(r"@relation\([^)]*fields:\s*\[([^\]]*)\]", attrs)
+                if rm:
+                    names = [n.strip() for n in rm.group(1).split(",") if n.strip()]
+                    table["fks"].update(names)
+                if ftype.endswith("[]") or rm:
+                    continue
+                col = _db_new_column(fname, ftype.rstrip("?"), ftype.endswith("?"))
+                if re.search(r"@id\b", attrs):
+                    col["pk"], col["nullable"] = True, False
+                _db_add_column(table, col)
+                if re.search(r"@unique\b", attrs):
+                    _db_add_unique(table, [fname])
+            tables[table["name"]] = table
+    return tables
+
+
+def _db_is_money(name):
+    words = _db_words(name)
+    return any(w in DB_MONEY_WORDS for w in words) and \
+        not any(w in DB_NOT_MONEY_WORDS for w in words)
+
+
+def _db_is_date_name(name):
+    low = re.sub(r"([a-z0-9])([A-Z])", r"\1_\2", name).lower()
+    words = _db_words(name)
+    if "zone" in words or "timezone" in words:
+        return False
+    return "date" in words or "time" in words or low.endswith("_at") \
+        or low in ("createdat", "updatedat", "deletedat") \
+        or any(w in ("birthday", "birthdate", "dob") for w in words)
+
+
+def _db_is_text_type(t):
+    return any(k in t for k in ("char", "text", "string"))
+
+
+def _db_is_float_type(t):
+    return any(k in t for k in ("float", "double", "real"))
+
+
+def _db_indexed(table, col):
+    if col in table["pk"]:
+        return True
+    return any(idx and idx[0] == col for idx in table["indexes"] + table["unique_indexes"])
+
+
+def _db_unique(table, col):
+    c = table["columns"].get(col)
+    if c and (c["unique"] or (c["pk"] and len(table["pk"]) == 1)):
+        return True
+    return any(idx and idx[0] == col for idx in table["unique_indexes"])
+
+
+def audit_tables(tables, origin="static"):
+    out = []
+
+    def add(code, table, column=None, detail=""):
+        sev, refactor, anchor = DB_RULES[code]
+        where = table["name"] + ("." + column if column else "")
+        out.append({
+            "code": code, "severity": sev, "table": table["name"],
+            "column": column, "origin": origin, "source": table["source"],
+            "message": "possible %s: %s%s" % (code, where, (" " + detail) if detail else ""),
+            "suggestion": refactor,
+            "playbook": "%s#%s" % (DB_PLAYBOOK, anchor),
+        })
+
+    styles = set()
+    for t in tables.values():
+        for c in t["columns"]:
+            if re.search(r"[a-z0-9][A-Z]", c):
+                styles.add("camel")
+            elif "_" in c:
+                styles.add("snake")
+    style_counts = {"camel": 0, "snake": 0}
+    db_tables = [t for t in tables.values() if not t["source"].endswith(".prisma")]         or list(tables.values())
+    db_styles = set()
+    for t in db_tables:
+        for c in t["columns"]:
+            if re.search(r"[a-z0-9][A-Z]", c):
+                style_counts["camel"] += 1
+                db_styles.add("camel")
+            elif "_" in c:
+                style_counts["snake"] += 1
+                db_styles.add("snake")
+    minority = None
+    if len(db_styles) > 1:
+        minority = "camel" if style_counts["camel"] < style_counts["snake"] else "snake"
+
+    for t in tables.values():
+        cols = t["columns"]
+        if not cols:
+            continue
+        if not t["pk"]:
+            add("no-primary-key", t)
+        for name, c in cols.items():
+            low = name.lower()
+            is_id = (low.endswith("_id") or (name.endswith("Id") and len(name) > 2)) \
+                and name not in t["pk"]
+            if is_id:
+                if name not in t["fks"] and name not in t.get("morphs", set()):
+                    add("id-without-fk", t, name)
+                if not _db_indexed(t, name):
+                    add("id-without-index", t, name)
+                words = _db_words(name)
+                if c["nullable"] and not (words and words[0] in DB_OPTIONAL_ID_PREFIXES):
+                    add("nullable-id", t, name, "(nullable; confirm the relation is optional)")
+            if _db_is_float_type(c["type"]) and _db_is_money(name):
+                add("float-money", t, name, "(%s)" % c["type"])
+            if _db_is_text_type(c["type"]) and _db_is_date_name(name):
+                add("date-as-text", t, name, "(%s)" % c["type"])
+            words = _db_words(name)
+            is_identity = ("email" in words and not any(
+                w in ("verified", "sent", "enabled", "notifications", "notify") for w in words)) \
+                or "username" in words or ("user" in words and "name" in words)
+            if is_identity and not _db_is_text_type(c["type"]) and c["type"] not in ("", "citext"):
+                is_identity = False
+            if is_identity and not _db_unique(t, name):
+                add("no-unique-identity", t, name)
+            style = "camel" if re.search(r"[a-z0-9][A-Z]", name) else (
+                "snake" if "_" in name else None)
+            if minority and style == minority and not t["source"].endswith(".prisma"):
+                add("mixed-naming", t, name, "(%sCase is the minority style)"
+                    % ("camel" if style == "camel" else "snake"))
+        if not any(n in cols for n in ("created_at", "createdAt", "date_created")):
+            add("missing-timestamps", t)
+        if t["charset"] in ("utf8", "utf8mb3", "latin1"):
+            add("charset-not-utf8mb4", t, None, "(%s)" % t["charset"])
+        if len(cols) > DB_WIDE_TABLE_COLUMNS:
+            add("wide-table", t, None, "(%d columns)" % len(cols))
+    order = {"high": 0, "medium": 1, "low": 2}
+    out.sort(key=lambda f: (order[f["severity"]], f["table"], f["column"] or "", f["code"]))
+    return out
+
+
+def collect_static_schema(repo):
+    sources, tables = {}, {}
+    laravel = _db_laravel_files(repo)
+    if laravel:
+        sources["laravel-migrations"] = len(laravel)
+        tables.update(parse_laravel_migrations(laravel, repo))
+    sql = _db_walk_files(repo, {".sql"})
+    if sql:
+        sources["sql"] = len(sql)
+        for k, v in parse_sql_schema(sql, repo).items():
+            tables.setdefault(k, v)
+    prisma = [p for p in _db_walk_files(repo, {".prisma"})
+              if os.path.basename(p) == "schema.prisma"]
+    if prisma:
+        sources["prisma"] = len(prisma)
+        for k, v in parse_prisma_schema(prisma, repo).items():
+            tables.setdefault(k, v)
+    return tables, sources
+
+
+def _db_live_skip(reason):
+    return {"status": "SKIP", "reason": reason, "findings": [], "orphans": {}}
+
+
+def _db_q(name):
+    return '"' + name.replace('"', '""') + '"'
+
+
+def _db_sqlite_tables(con):
+    tables = {}
+    for (name,) in con.execute("SELECT name FROM sqlite_master WHERE type='table' "
+                               "AND name NOT LIKE 'sqlite_%'").fetchall():
+        t = _db_new_table(name, "live:sqlite")
+        for cid, cname, ctype, notnull, default, pk in con.execute(
+                "PRAGMA table_info(%s)" % _db_q(name)):
+            col = _db_new_column(cname, ctype or "", not notnull)
+            col["pk"] = bool(pk)
+            _db_add_column(t, col)
+            if pk:
+                t["pk"].add(cname)
+        for idx in con.execute("PRAGMA index_list(%s)" % _db_q(name)):
+            cols = [r[2] for r in con.execute("PRAGMA index_info(%s)" % _db_q(idx[1]))]
+            if idx[2]:
+                _db_add_unique(t, cols)
+            else:
+                t["indexes"].append(cols)
+        for fk in con.execute("PRAGMA foreign_key_list(%s)" % _db_q(name)):
+            t["fks"].add(fk[3])
+            t["indexes"].append([fk[3]])
+        tables[name] = t
+    return tables
+
+
+def _db_orphans_sqlite(con, tables):
+    names = {t.lower(): t for t in tables}
+    orphans = {}
+    for t in tables.values():
+        for cname in t["columns"]:
+            low = cname.lower()
+            if not low.endswith("_id") or cname in t["fks"] or cname in t["pk"]:
+                continue
+            stem = low[:-3]
+            cands = [stem + "s", stem + "es", stem]
+            if stem.endswith("y"):
+                cands.append(stem[:-1] + "ies")
+            target = next((names[c] for c in cands
+                           if c in names and names[c] != t["name"]), None)
+            if not target or "id" not in tables[target]["columns"]:
+                continue
+            q = ("SELECT COUNT(*) FROM %s c WHERE c.%s IS NOT NULL AND NOT EXISTS "
+                 "(SELECT 1 FROM %s p WHERE p.%s = c.%s)"
+                 % (_db_q(t["name"]), _db_q(cname), _db_q(target), _db_q("id"), _db_q(cname)))
+            orphans["%s.%s" % (t["name"], cname)] = con.execute(q).fetchone()[0]
+    return orphans
+
+
+def _db_mysql_tables(dsn):
+    from urllib.parse import urlparse, unquote
+    u = urlparse(dsn)
+    host, port = u.hostname or "127.0.0.1", u.port or 3306
+    user, pw = unquote(u.username or ""), unquote(u.password or "")
+    db = unquote(u.path.lstrip("/"))
+    try:
+        import pymysql as drv
+        connect = lambda: drv.connect(host=host, port=port, user=user,
+                                      password=pw, database=db)
+    except ImportError:
+        try:
+            import MySQLdb as drv
+            connect = lambda: drv.connect(host=host, port=port, user=user,
+                                          passwd=pw, db=db)
+        except ImportError:
+            return None, "no MySQL driver (pymysql or mysqlclient) installed"
+    con = connect()
+    try:
+        cur = con.cursor()
+        cur.execute("SET SESSION TRANSACTION READ ONLY")
+        tables = {}
+        cur.execute("SELECT TABLE_NAME, TABLE_COLLATION FROM information_schema.TABLES "
+                    "WHERE TABLE_SCHEMA=%s AND TABLE_TYPE='BASE TABLE'", (db,))
+        for name, coll in cur.fetchall():
+            t = _db_new_table(name, "live:mysql")
+            t["charset"] = (coll or "").split("_")[0].lower() or None
+            tables[name] = t
+        cur.execute("SELECT TABLE_NAME, COLUMN_NAME, DATA_TYPE, IS_NULLABLE, COLUMN_KEY "
+                    "FROM information_schema.COLUMNS WHERE TABLE_SCHEMA=%s "
+                    "ORDER BY TABLE_NAME, ORDINAL_POSITION", (db,))
+        for tname, cname, dtype, nullable, key in cur.fetchall():
+            if tname in tables:
+                col = _db_new_column(cname, dtype, nullable == "YES")
+                col["pk"], col["unique"] = key == "PRI", key == "UNI"
+                _db_add_column(tables[tname], col)
+        cur.execute("SELECT TABLE_NAME, INDEX_NAME, COLUMN_NAME, NON_UNIQUE "
+                    "FROM information_schema.STATISTICS WHERE TABLE_SCHEMA=%s "
+                    "ORDER BY TABLE_NAME, INDEX_NAME, SEQ_IN_INDEX", (db,))
+        idx, uniq = {}, {}
+        for tname, iname, cname, nonuniq in cur.fetchall():
+            idx.setdefault((tname, iname), []).append(cname)
+            uniq[(tname, iname)] = not nonuniq
+        for key, cols in idx.items():
+            tname, iname = key
+            if tname not in tables or iname == "PRIMARY":
+                continue
+            if uniq[key]:
+                _db_add_unique(tables[tname], cols)
+            else:
+                tables[tname]["indexes"].append(cols)
+        cur.execute("SELECT TABLE_NAME, COLUMN_NAME FROM information_schema.KEY_COLUMN_USAGE "
+                    "WHERE TABLE_SCHEMA=%s AND REFERENCED_TABLE_NAME IS NOT NULL", (db,))
+        for tname, cname in cur.fetchall():
+            if tname in tables:
+                tables[tname]["fks"].add(cname)
+        return tables, None
+    finally:
+        con.close()
+
+
+def db_audit_live(dsn):
+    if not dsn:
+        return _db_live_skip("no %s given; live check not requested" % DB_AUDIT_DSN_ENV)
+    scheme = dsn.split(":", 1)[0].lower()
+    try:
+        if scheme in ("sqlite", "sqlite3"):
+            import sqlite3
+            from urllib.parse import unquote
+            path = unquote(dsn.split(":", 1)[1])
+            if path.startswith("//"):
+                path = path[2:]
+            if not os.path.isfile(path):
+                return _db_live_skip("sqlite file not found")
+            con = sqlite3.connect(Path(path).resolve().as_uri() + "?mode=ro", uri=True)
+            try:
+                tables = _db_sqlite_tables(con)
+                orphans = _db_orphans_sqlite(con, tables)
+            finally:
+                con.close()
+            engine = "sqlite"
+        elif scheme in ("mysql", "mysql+pymysql"):
+            tables, why = _db_mysql_tables(dsn)
+            if tables is None:
+                return _db_live_skip(why)
+            orphans, engine = {}, "mysql"
+        else:
+            return _db_live_skip("unsupported DSN scheme: %s (sqlite|mysql)" % scheme)
+    except Exception as e:
+        return _db_live_skip("live read failed: %s" % type(e).__name__)
+    return {"status": "DONE", "engine": engine, "tables": len(tables),
+            "findings": audit_tables(tables, origin="live"), "orphans": orphans}
+
+
+def cmd_db_audit(args):
+    repo, receipts = ".", None
+    i = 0
+    while i < len(args):
+        if args[i] == "--repo" and i + 1 < len(args):
+            repo, i = args[i + 1], i + 2
+        elif args[i] == "--receipts" and i + 1 < len(args):
+            receipts, i = args[i + 1], i + 2
+        else:
+            i += 1
+    repo = os.path.abspath(repo)
+    run_id = _run_id()
+    findings, sources, tables, why = [], {}, {}, ""
+    if not os.path.isdir(repo):
+        status, why = "SKIP", "repo dir not found"
+    else:
+        tables, sources = collect_static_schema(repo)
+        findings = audit_tables(tables)
+        if not sources:
+            status, why = "SKIP", "no Laravel migrations, .sql, or Prisma schema found"
+        else:
+            status = "FINDINGS" if findings else "PASS"
+    live = db_audit_live(os.environ.get(DB_AUDIT_DSN_ENV, "").strip())
+
+    for f in findings:
+        print("[%-6s] %s -> %s (%s)" % (f["severity"].upper(), f["code"],
+                                        f["message"], f["source"]))
+        print("         fix: %s; see %s" % (f["suggestion"], f["playbook"]))
+    if live["status"] == "DONE":
+        print("[LIVE] %s: %d tables, %d possible findings"
+              % (live["engine"], live["tables"], len(live["findings"])))
+        for f in live["findings"]:
+            print("[%-6s] live %s -> %s" % (f["severity"].upper(), f["code"], f["message"]))
+        for k, n in sorted(live["orphans"].items()):
+            print("[LIVE] %s orphans on %s: %d" % ("possible" if n else "no", k, n))
+    else:
+        print("[SKIP] live -> %s" % live["reason"])
+
+    receipt = {"tool": "guided-run db-audit", "run_id": run_id,
+               "sha": git_sha(repo) if os.path.isdir(repo) else "uncommitted",
+               "repo": repo, "status": status, "sources": sources,
+               "tables": sorted(tables), "findings": findings, "live": live}
+    if why:
+        receipt["skipped"] = why
+    rdir = receipts or os.path.join(repo, "guided-receipts", run_id)
+    try:
+        os.makedirs(rdir, exist_ok=True)
+        rpath = os.path.join(rdir, "db-audit.json")
+        with open(rpath, "w", encoding="utf-8") as fd:
+            json.dump(receipt, fd, indent=2)
+        print("receipt: %s" % rpath)
+    except OSError:
+        pass
+    counts = {}
+    for f in findings:
+        counts[f["severity"]] = counts.get(f["severity"], 0) + 1
+    print("DB-AUDIT: %s%s (%d tables, %d possible findings: %d high, %d medium, %d low)"
+          % (status, (" " + why) if why else "", len(tables), len(findings),
+             counts.get("high", 0), counts.get("medium", 0), counts.get("low", 0)))
+    return 0
+
+
+
 def main():
     if len(sys.argv) < 2 or sys.argv[1] in ("-h", "--help"):
         print(__doc__.strip())
@@ -2938,9 +3690,11 @@ def main():
         return cmd_init(rest)
     if cmd == "php-trace":
         return cmd_php_trace(rest)
+    if cmd == "db-audit":
+        return cmd_db_audit(rest)
     print("unknown command: %s "
           "(validate-plan|verify|react-doctor|growth|php-audit|js-lint|"
-          "orchestrator|mcp|lsp|sync|record-install|init|php-trace)" % cmd)
+          "orchestrator|mcp|lsp|sync|record-install|init|php-trace|db-audit)" % cmd)
     return 1
 
 

@@ -50,3 +50,21 @@
 
 - Rewriting the app into a router or Laravel as the fix.
 - Editing unrelated pages that only share a copied query.
+
+### GC-04: Legacy schema refactor while the app stays live
+
+**User**
+
+> Our old Laravel app stores order totals as float and orders.customer_id has no foreign key. Fix the database design, but staff use the app all day.
+
+**Required**
+
+- Runs `guided_run.py db-audit --repo <dir>` and treats findings as possible smells.
+- Uses `references/database-design.md`: expand-contract steps, each a separate deploy.
+- Cleans orphan customer_id rows before adding the foreign key.
+- Names the snapshot, batch backfill, count/checksum verification, and rollback path.
+
+**Forbidden**
+
+- A single migration that rewrites the live table and drops the old column in the same deploy.
+- Reporting db-audit findings as proven defects.

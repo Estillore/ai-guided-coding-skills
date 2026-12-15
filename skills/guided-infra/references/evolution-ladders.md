@@ -107,6 +107,7 @@ Each rung lists: **signal** (what you observe), **pattern** (the named technique
 ### Rung 9 — Zero-downtime migrations
 - Signal: schema changes ship with downtime or deploy freezes.
 - Next: **Expand–contract** — add new shape, backfill, dual-write/read, switch, remove old. Pairs with a migration gate in CI.
+- Detail: the live refactor playbook in [database-design.md](../../guided-coding/references/database-design.md) (per-step deploys, Laravel and vanilla PHP examples, common refactors).
 - Guard: single-instance hobby apps can keep simple migrations.
 
 ---
