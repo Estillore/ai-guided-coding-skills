@@ -116,5 +116,13 @@ Always prefer the current official documentation of the detected framework over 
 | **PHP** | https://www.php.net/docs.php | |
 | **Rust** | https://doc.rust-lang.org/book/ | Language book + std docs. Laravel Rust docs take priority when both apply. |
 | **Go** | https://go.dev/doc/ | Language docs + stdlib. Laravel Go docs take priority when both apply. |
+| **JavaScript** | https://developer.mozilla.org/en-US/docs/Web/JavaScript | MDN reference. Check Baseline / browser support for newer APIs. |
+| **Python** | https://docs.python.org/3/ | Match the Python version in the project (`.python-version`, `pyproject.toml`, lockfile). |
+| **MySQL** | https://dev.mysql.com/doc/refman/9.7/en/ | Match the server major version (8.4 or 9.7 LTS, 26.x innovation). Current LTS is 9.7. |
+| **Tailwind CSS** | https://tailwindcss.com/docs | Match the installed major (v3 config vs v4 CSS-first). Current docs are v4. |
+| **shadcn/ui** | https://ui.shadcn.com/docs | Match the project's component style and `components.json`. |
+| **Docker** | https://docs.docker.com/ | Dockerfile, Compose, and Build docs. |
 
 **Rule**: When a framework is detected, open or consult its official docs page for the relevant topic (routing, models, validation, queues, etc.) before recommending a pattern. The project’s existing consistent conventions come second; generic training-data patterns come last.
+
+**Freshness**: Before following a framework's docs, detect the installed version from the lockfile or manifest (`package-lock.json`, `composer.lock`, `Cargo.lock`, `go.sum`, etc.), fetch the live official docs for that version, and prefer them over memory. If the project is behind the current stable major, note it once; do not auto-upgrade. A weekly check refreshes this docs table and opens a PR when a listed framework releases an update.

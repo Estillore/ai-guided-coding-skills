@@ -1,5 +1,9 @@
 # Changelog
 
+## 2026-12-15 (docs freshness)
+- Added JavaScript (MDN), Python, MySQL, Tailwind CSS, shadcn/ui, and Docker rows to the Official Documentation Links table in quality-rules.md.
+- Added a Freshness rule: detect the installed version from the lockfile or manifest, follow the live official docs for that version over memory, note a lagging major once without auto-upgrading, and keep the table current through a weekly check that opens a PR.
+
 ## 2026-12-15
 - Expanded multi-language support: language-agnostic quality rules plus specific coverage for TypeScript, React/Next.js, PHP/Laravel PHP, Rust/Laravel Rust, and Go/Laravel Go.
 - Updated quality-rules.md reference with detection hints (Cargo.toml, go.mod, Laravel markers) and official-docs priority for Laravel family.
