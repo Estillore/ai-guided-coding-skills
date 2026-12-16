@@ -546,8 +546,10 @@ git pull
 | Grok | `C:\Users\You\.grok\skills\guided-coding\SKILL.md` | `~/.grok/skills/guided-coding/SKILL.md` |
 | OpenCode | `C:\Users\You\.config\opencode\skills\guided-coding\SKILL.md` | `~/.config/opencode/skills/guided-coding/SKILL.md` |
 | Zed | `C:\Users\You\.agents\skills\guided-coding\SKILL.md` | `~/.agents/skills/guided-coding/SKILL.md` |
+| Codex | `C:\Users\You\.agents\skills\guided-coding\SKILL.md` (shared with Zed) | `~/.agents/skills/guided-coding/SKILL.md` |
+| Codex routing | `C:\Users\You\.codex\AGENTS.md` | `~/.codex/AGENTS.md` |
 
-In chat / agent panel, look for skills like `/guided-coding` or ask the agent to use `guided-coding`.
+In chat / agent panel, look for skills like `/guided-coding`, `$guided-coding` (Codex), or ask the agent to use `guided-coding`.
 
 ---
 
@@ -559,8 +561,11 @@ install.sh              ← macOS / Linux installer (all tools)
 skills/                 ← canonical source installed by the installers
 agents/guided*.json     ← Kiro agents: orchestrator + planner/builder/reviewer
 agents/opencode/*.md    ← OpenCode primary agents + read-only specialists
+agents/zed/             ← Zed profile snippet
+agents/codex/AGENTS.md  ← Codex global routing template
+mcp/                    ← disabled-by-default MCP snippets (incl. Codex + Playwright)
 steering/ponytail.md    ← Kiro always-on style
-guided-*/               ← legacy mirrors; installers do not read them
+scripts/                ← guided_run.py harness (+ rapid, mobile, db-audit, …)
 backup-old/             ← previous snapshot (reference only)
 README.md
 ```
@@ -572,7 +577,7 @@ README.md
 1. **Documentation is Truth** — official library docs → project convention → canonical structure  
 2. **Ponytail ladder** — skip → reuse → stdlib → platform → existing dep → one-liner → absolute minimum  
 3. **Lazy ≠ negligent** — keep validation, security, error handling, accessibility  
-4. **Project memory** — skills may use `.kiro/project-memory.md`, `.grok/project-memory.md`, or project notes your tool already reads
+4. **Project memory** — prefer `AGENTS.md` (OpenCode, Zed, Codex); read fallbacks `.kiro/project-memory.md`, `.grok/project-memory.md`, or other project notes
 
 ---
 

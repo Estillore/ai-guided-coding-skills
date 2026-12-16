@@ -248,6 +248,7 @@ Do not chain automatically. Stop after this apprenticeship unless the human requ
 
 ## Hosts
 
+- Kiro / Grok: invoke `/guided-buddy`. Stay read-only until an explicit Pair or Delegate contract.
 - OpenCode: select the `guided-buddy` primary. Edit stays ask. Pair and Delegate still need an explicit yes in the task.
 - Zed: Guided Buddy (read-only) is Recall and Coach. Pair and Delegate need the built-in Write profile, then `/guided-buddy`. The profile snippet is `agents/zed/profiles.snippet.jsonc`. A read-only profile cannot apply a cleanup.
 - Codex: install to `~/.agents/skills/` (or `.agents/skills/`). Invoke with `$guided-buddy` or `/skills`. Stay read-only until an explicit Pair or Delegate contract; sandbox writes still need that yes.

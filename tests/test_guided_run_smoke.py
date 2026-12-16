@@ -230,6 +230,8 @@ class McpTest(unittest.TestCase):
         self.assertEqual(r.returncode, 0, msg=r.stdout + r.stderr)
         for name in SERVERS:
             self.assertIn("[mcp_servers.%s]" % name, r.stdout)
+        self.assertIn("[mcp_servers.playwright]", r.stdout)
+        self.assertIn("@playwright/mcp@latest", r.stdout)
         self.assertIn("enabled = false", r.stdout)
 
     def test_bad_platform_fails(self):

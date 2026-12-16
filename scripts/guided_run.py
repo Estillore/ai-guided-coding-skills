@@ -2500,6 +2500,7 @@ def print_mcp_snippet(platform, repo):
         print(json.dumps(out, indent=2))
     elif platform == "codex":
         # Codex MCP lives in config.toml under [mcp_servers.<name>].
+        # Playwright is optional exploration only; rapid receipts stay shell.
         lines = [
             "# Paste into ~/.codex/config.toml (or a trusted project "
             ".codex/config.toml).",
@@ -2513,6 +2514,11 @@ def print_mcp_snippet(platform, repo):
             lines.append("args = [%s]" % args)
             lines.append("enabled = false")
             lines.append("")
+        lines.append("[mcp_servers.playwright]")
+        lines.append('command = "npx"')
+        lines.append('args = ["@playwright/mcp@latest"]')
+        lines.append("enabled = false")
+        lines.append("")
         print("\n".join(lines).rstrip() + "\n")
     else:
         print("unknown platform: %s (opencode|kiro|zed|grok|codex)"

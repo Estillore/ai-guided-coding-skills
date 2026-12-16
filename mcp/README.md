@@ -44,6 +44,8 @@ reference only, so every server is disabled until you paste + flip its flag.
   (standard `mcpServers` shape; verify path for your Grok build).
 - **Codex** — merge `codex-config.toml` into `~/.codex/config.toml` (or a
   trusted project `.codex/config.toml`), set `enabled = true` per server.
+  Includes optional `playwright` (`npx @playwright/mcp@latest`) for manual
+  browser exploration; rapid-test receipts still come from `guided_run.py rapid`.
 
 `laravel-boost` needs `cwd` = the Laravel project root (most clients default
 the server cwd to the workspace — open the Laravel project itself), or use an

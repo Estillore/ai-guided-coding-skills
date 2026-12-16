@@ -26,10 +26,35 @@ Do not auto-chain. Name the next skill in one line, then stop.
 ## Host capabilities
 
 Codex can edit the workspace and run a shell inside the active sandbox
-(default `workspace-write`, `approval_policy = on-request` in
-`~/.codex/config.toml`). Prefer that mode so `validate-plan`,
-`docs/plans/current.json`, and `docs/repo-map.json` can run. Escalate only
-when a check needs network or paths outside the workspace.
+(default `sandbox_mode = "workspace-write"`, `approval_policy = "on-request"`
+in `~/.codex/config.toml`). Prefer that mode so `validate-plan`,
+`docs/plans/current.json`, `docs/repo-map.json`, mobile/db/js harness
+lanes, and blast-radius fixes can run.
+
+Workspace-write keeps outbound network off by default. Enable it when a
+lane must reach localhost or staging (rapid testing, live `db-audit`):
+
+```toml
+[sandbox_workspace_write]
+network_access = true
+```
+
+Escalate only when a check needs broader network or paths outside the
+workspace. When the sandbox or approval policy blocks a command, report
+`EVIDENCE: ... -> SKIP` with the host limit — never invent a PASS.
+
+There is no OpenCode-style primary/subagent set and no Zed profile tool
+set. Skills carry the phase contract. Optional MCP snippets live in
+`mcp/codex-config.toml` (PHP auditors + Playwright; all disabled by
+default).
+
+## Rapid testing
+
+`$guided-verify` may run `guided_run.py rapid` against a local or staging
+app. Needs shell + loopback (or staging HTTPS with `--staging`). Install
+Playwright once (`pip install playwright && playwright install chromium`);
+that step usually needs network/approval. Missing Playwright → Layers 2–3
+SKIP, never PASS. Details: `skills/guided-verify/references/rapid-testing.md`.
 
 ## Memory and plans
 
