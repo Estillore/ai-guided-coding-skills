@@ -111,7 +111,9 @@ class ArgvIsNotReparsedTest(unittest.TestCase):
             repo = Path(tmp)
             marker = repo / MARK
             self._init_repo(repo)
-            evil = ".env & echo pwned > %s" % marker
+            # Use the bare marker name so the payload stays a single path
+            # component (an absolute marker embeds '/' and pathlib nests it).
+            evil = ".env & echo pwned > %s" % MARK
             if os.name == "nt":
                 evil = ".env & whoami"     # redirect is illegal in a Win name
             (repo / evil).write_text("SECRET=1\n", encoding="utf-8")

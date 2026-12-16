@@ -1,6 +1,6 @@
 ---
 name: guided-infra
-description: Infrastructure and growth roadmap only. Use when the change touches containers, edge, data stores, or a growth signal already crossed. Emits Now/Next/Later and stops. Not a default loop step. Works in Kiro, Grok, OpenCode, and Zed.
+description: Infrastructure and growth roadmap only. Use when the change touches containers, edge, data stores, or a growth signal already crossed. Emits Now/Next/Later and stops. Not a default loop step. Works in Kiro, Grok, OpenCode, Zed, and Codex.
 ---
 
 # Guided Infra
@@ -69,6 +69,10 @@ Works natively in OpenCode via the Agent Skills standard. Install to `~/.config/
 ## Zed support
 
 Works natively with the Zed Agent. Install to `~/.agents/skills/` (global) or `.agents/skills/` (project). Invoke with `/guided-infra` or `@guided-infra`. Follow the memory contract in Project Memory.
+
+## Codex support
+
+Works with OpenAI Codex (CLI, IDE extension, cloud agent). Install to `~/.agents/skills/` (global) or `.agents/skills/` (project). Invoke with `$guided-infra` or `/skills`. Follow the memory contract in Project Memory.
 
 ## Core Rules
 

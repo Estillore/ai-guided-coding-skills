@@ -77,7 +77,8 @@ Commands:
         JSON receipt. Always exit 0.
     sync [--repo DIR] [--home DIR] [--receipts DIR] [--check]
         Diff skills/ against every installed tool path (kiro, grok,
-        opencode, zed) and report each guided skill as up-to-date,
+        opencode, zed/codex shared ~/.agents/skills) and report each
+        guided skill as up-to-date,
         stale, or missing. Foreign skills sharing a tool root are
         ignored on purpose. Writes a JSON receipt. Exit 1 on drift.
         Also reports skills/ dirs with no SKILL.md (invalid) and
@@ -260,6 +261,10 @@ def _run_process(argv, cwd, timeout, use_shell):
         label = argv if isinstance(argv, str) else " ".join(argv)
         return SH_TIMEOUT, "TIMEOUT after %ss: %s" % (timeout, label)
     except FileNotFoundError as e:
+        # Some platforms raise FileNotFoundError for a missing cwd (subclass of
+        # OSError). Keep that distinct from a missing program.
+        if cwd and not os.path.isdir(cwd):
+            return SH_NO_ENVIRONMENT, "cannot run in %s: %s" % (cwd, e)
         return SH_NO_PROGRAM, "not found: %s" % e
     except OSError as e:
         # A bad cwd, or a directory we may not enter. Reported, not raised:
@@ -2493,8 +2498,25 @@ def print_mcp_snippet(platform, repo):
             out["context_servers"][name] = {"command": cmd[0],
                                             "args": cmd[1:]}
         print(json.dumps(out, indent=2))
+    elif platform == "codex":
+        # Codex MCP lives in config.toml under [mcp_servers.<name>].
+        lines = [
+            "# Paste into ~/.codex/config.toml (or a trusted project "
+            ".codex/config.toml).",
+            "# Set enabled = true after review.",
+            "",
+        ]
+        for name, (cmd, _) in blocks.items():
+            lines.append("[mcp_servers.%s]" % name)
+            lines.append('command = "%s"' % cmd[0])
+            args = ", ".join('"%s"' % a for a in cmd[1:])
+            lines.append("args = [%s]" % args)
+            lines.append("enabled = false")
+            lines.append("")
+        print("\n".join(lines).rstrip() + "\n")
     else:
-        print("unknown platform: %s (opencode|kiro|zed|grok)" % platform)
+        print("unknown platform: %s (opencode|kiro|zed|grok|codex)"
+              % platform)
         return 1
     return 0
 
@@ -2660,6 +2682,9 @@ def cmd_lsp(args):
 # single source of truth and every installed copy must be byte-identical to
 # it. Foreign skills that merely share a root (e.g. ~/.agents/skills) are
 # deliberately ignored: a shared root is not drift.
+# Codex and Zed both use ~/.agents/skills (Agent Skills standard); the sync
+# gate checks that path once under the zed key. The codex installer target
+# writes the same root plus ~/.codex/AGENTS.md routing.
 TOOL_SKILL_PATHS = (
     ("kiro", os.path.join(".kiro", "skills")),
     ("grok", os.path.join(".grok", "skills")),

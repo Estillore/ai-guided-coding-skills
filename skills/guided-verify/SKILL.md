@@ -1,6 +1,6 @@
 ---
 name: guided-verify
-description: Close the loop with evidence. Use for verify, run the checks, are we done, or confirm this works. Runs the planned checks, auto-fixes up to 3 loops, reprints blast-radius drift. Design review belongs to guided-review. Works in Kiro, Grok, OpenCode, and Zed.
+description: Close the loop with evidence. Use for verify, run the checks, are we done, or confirm this works. Runs the planned checks, auto-fixes up to 3 loops, reprints blast-radius drift. Design review belongs to guided-review. Works in Kiro, Grok, OpenCode, Zed, and Codex.
 ---
 
 # Guided Verify
@@ -68,6 +68,10 @@ Run the checks. Record new verification commands with the memory contract above 
 ## Zed support
 
 Works natively with the Zed Agent. Install to `~/.agents/skills/` (global) or `.agents/skills/` (project). Invoke with `/guided-verify` or `@guided-verify`. Follow the memory contract in Project Memory.
+
+## Codex support
+
+Works with OpenAI Codex (CLI, IDE extension, cloud agent). Install to `~/.agents/skills/` (global) or `.agents/skills/` (project). Invoke with `$guided-verify` or `/skills`. Codex can run the planned checks inside the sandbox; prefer `workspace-write` so auto-fixes can land. Follow the memory contract in Project Memory.
 
 ## Core Rules
 

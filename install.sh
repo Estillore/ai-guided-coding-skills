@@ -1,12 +1,13 @@
 #!/usr/bin/env bash
 # Install AI Guided Coding Skills (macOS / Linux)
 # Usage:
-#   ./install.sh              # all tools (kiro + grok + opencode + zed)
+#   ./install.sh              # all tools (kiro + grok + opencode + zed + codex)
 #   ./install.sh all
 #   ./install.sh kiro
 #   ./install.sh grok
 #   ./install.sh opencode
 #   ./install.sh zed
+#   ./install.sh codex
 #   ./install.sh both         # kiro + grok only (legacy)
 
 set -euo pipefail
@@ -17,6 +18,7 @@ SKILLS="$ROOT/skills"
 AGENTS_DIR="$ROOT/agents"
 STEERING="$ROOT/steering/ponytail.md"
 ZED_PROFILES="$ROOT/agents/zed/profiles.snippet.jsonc"
+CODEX_AGENTS="$ROOT/agents/codex/AGENTS.md"
 
 if [[ ! -d "$SKILLS" ]]; then
   echo "Error: skills/ not found. Run this script from the ai-guided-coding-skills repo." >&2
@@ -57,13 +59,34 @@ install_opencode() {
 }
 
 install_zed() {
-  # Agent Skills open standard (Zed + also read by OpenCode)
+  # Agent Skills open standard (Zed + Codex + also read by OpenCode)
   copy_skills "$HOME/.agents/skills"
   echo "OK  Zed      -> $HOME/.agents/skills  (Agent Skills standard)"
   if [[ -f "$ZED_PROFILES" ]]; then
     echo "    profiles -> $ZED_PROFILES"
     echo "               paste into Zed settings (agent.profiles), then restart Zed"
   fi
+}
+
+install_codex() {
+  # Current Codex docs: user skills live in ~/.agents/skills (legacy ~/.codex/skills).
+  copy_skills "$HOME/.agents/skills"
+  mkdir -p "$HOME/.codex"
+  if [[ -f "$CODEX_AGENTS" ]]; then
+    if [[ ! -f "$HOME/.codex/AGENTS.md" ]]; then
+      cp "$CODEX_AGENTS" "$HOME/.codex/AGENTS.md"
+      echo "OK  Codex    -> $HOME/.agents/skills  (shared Agent Skills root)"
+      echo "    AGENTS   -> $HOME/.codex/AGENTS.md"
+    else
+      cp "$CODEX_AGENTS" "$HOME/.codex/AGENTS.guided.md"
+      echo "OK  Codex    -> $HOME/.agents/skills  (shared Agent Skills root)"
+      echo "    AGENTS   -> $HOME/.codex/AGENTS.guided.md (merge into AGENTS.md)"
+    fi
+  else
+    echo "OK  Codex    -> $HOME/.agents/skills  (shared Agent Skills root)"
+  fi
+  echo "    invoke   -> \$guided-coding / /skills  (restart Codex if skills look stale)"
+  echo "    sandbox  -> prefer workspace-write + on-request in ~/.codex/config.toml"
 }
 
 echo "Installing guided skills (target: $TARGET)..."
@@ -88,6 +111,7 @@ case "$TARGET" in
   grok) install_grok ;;
   opencode) install_opencode ;;
   zed) install_zed ;;
+  codex) install_codex ;;
   both)
     install_kiro
     install_grok
@@ -97,9 +121,10 @@ case "$TARGET" in
     install_grok
     install_opencode
     install_zed
+    install_codex
     ;;
   *)
-    echo "Usage: $0 [all|kiro|grok|opencode|zed|both]" >&2
+    echo "Usage: $0 [all|kiro|grok|opencode|zed|codex|both]" >&2
     exit 1
     ;;
 esac

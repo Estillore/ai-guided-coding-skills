@@ -1,15 +1,16 @@
 # Install AI Guided Coding Skills (Windows)
 # Usage:
-#   .\install.ps1                 # all tools (kiro + grok + opencode + zed)
+#   .\install.ps1                 # all tools (kiro + grok + opencode + zed + codex)
 #   .\install.ps1 -Target all
 #   .\install.ps1 -Target kiro
 #   .\install.ps1 -Target grok
 #   .\install.ps1 -Target opencode
 #   .\install.ps1 -Target zed
+#   .\install.ps1 -Target codex
 #   .\install.ps1 -Target both    # kiro + grok only (legacy)
 
 param(
-    [ValidateSet("kiro", "grok", "opencode", "zed", "both", "all")]
+    [ValidateSet("kiro", "grok", "opencode", "zed", "codex", "both", "all")]
     [string]$Target = "all"
 )
 
@@ -22,6 +23,7 @@ $Scripts = Join-Path $Root "scripts"
 $AgentsDir = Join-Path $Root "agents"
 $Steering = Join-Path $Root "steering\ponytail.md"
 $ZedProfiles = Join-Path $Root "agents\zed\profiles.snippet.jsonc"
+$CodexAgents = Join-Path $Root "agents\codex\AGENTS.md"
 
 if (-not (Test-Path $Skills)) {
     Write-Error "skills/ not found. Run this script from the ai-guided-coding-skills repo."
@@ -71,7 +73,7 @@ function Install-OpenCode {
 }
 
 function Install-Zed {
-    # Agent Skills open standard (Zed + also read by OpenCode)
+    # Agent Skills open standard (Zed + Codex + also read by OpenCode)
     $dest = Join-Path $HOME ".agents\skills"
     Copy-SkillsTo $dest
     Write-Host "OK  Zed      -> $dest  (Agent Skills standard)"
@@ -79,6 +81,31 @@ function Install-Zed {
         Write-Host "    profiles -> $ZedProfiles"
         Write-Host "               paste into Zed settings (agent.profiles), then restart Zed"
     }
+}
+
+function Install-Codex {
+    # Current Codex docs: user skills live in ~/.agents/skills (legacy ~/.codex/skills).
+    $dest = Join-Path $HOME ".agents\skills"
+    Copy-SkillsTo $dest
+    $codexHome = Join-Path $HOME ".codex"
+    New-Item -ItemType Directory -Force -Path $codexHome | Out-Null
+    if (Test-Path $CodexAgents) {
+        $agentsMd = Join-Path $codexHome "AGENTS.md"
+        if (-not (Test-Path $agentsMd)) {
+            Copy-Item -Path $CodexAgents -Destination $agentsMd -Force
+            Write-Host "OK  Codex    -> $dest  (shared Agent Skills root)"
+            Write-Host "    AGENTS   -> $agentsMd"
+        } else {
+            $guided = Join-Path $codexHome "AGENTS.guided.md"
+            Copy-Item -Path $CodexAgents -Destination $guided -Force
+            Write-Host "OK  Codex    -> $dest  (shared Agent Skills root)"
+            Write-Host "    AGENTS   -> $guided (merge into AGENTS.md)"
+        }
+    } else {
+        Write-Host "OK  Codex    -> $dest  (shared Agent Skills root)"
+    }
+    Write-Host "    invoke   -> `$guided-coding / /skills  (restart Codex if skills look stale)"
+    Write-Host "    sandbox  -> prefer workspace-write + on-request in ~/.codex/config.toml"
 }
 
 Write-Host "Installing guided skills (target: $Target)..."
@@ -106,12 +133,14 @@ switch ($Target) {
     "grok"     { Install-Grok }
     "opencode" { Install-OpenCode }
     "zed"      { Install-Zed }
+    "codex"    { Install-Codex }
     "both"     { Install-Kiro; Install-Grok }
     "all"      {
         Install-Kiro
         Install-Grok
         Install-OpenCode
         Install-Zed
+        Install-Codex
     }
 }
 

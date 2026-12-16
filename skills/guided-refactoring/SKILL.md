@@ -1,6 +1,6 @@
 ---
 name: guided-refactoring
-description: Clean structure without new behavior. Use after the behavior is green, or when asked to refactor vibe-coded code. Does not add features and does not auto-chain. Works in Kiro, Grok, OpenCode, and Zed.
+description: Clean structure without new behavior. Use after the behavior is green, or when asked to refactor vibe-coded code. Does not add features and does not auto-chain. Works in Kiro, Grok, OpenCode, Zed, and Codex.
 ---
 
 # Guided Refactoring
@@ -137,6 +137,10 @@ Follow the memory contract in Project Memory so the cleaned conventions stick fo
 ## Zed support
 
 Works natively with the Zed Agent. Install to `~/.agents/skills/` (global) or `.agents/skills/` (project). Invoke with `/guided-refactoring` or `@guided-refactoring`. Automation contract (AI applies the cleaned version directly). Follow the memory contract in Project Memory.
+
+## Codex support
+
+Works with OpenAI Codex (CLI, IDE extension, cloud agent). Install to `~/.agents/skills/` (global) or `.agents/skills/` (project). Invoke with `$guided-refactoring` or `/skills`. Apply the cleaned version directly when the sandbox allows writes. Follow the memory contract in Project Memory.
 
 ## Documentation is Truth (highest priority for the target shape)
 

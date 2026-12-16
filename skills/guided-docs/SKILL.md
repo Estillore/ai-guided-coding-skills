@@ -1,6 +1,6 @@
 ---
 name: guided-docs
-description: Map a library or codebase before implementation. On vanilla PHP, the map is the entry-to-callee trace, not a file dump. Use for mental model, repo-map, what does this code do, or architecture snapshot. Writes docs/repo-map.json when the host can write files. Does not teach step-by-step (guided-buddy) and does not write the plan (guided-plan). Works in Kiro, Grok, OpenCode, and Zed.
+description: Map a library or codebase before implementation. On vanilla PHP, the map is the entry-to-callee trace, not a file dump. Use for mental model, repo-map, what does this code do, or architecture snapshot. Writes docs/repo-map.json when the host can write files. Does not teach step-by-step (guided-buddy) and does not write the plan (guided-plan). Works in Kiro, Grok, OpenCode, Zed, and Codex.
 ---
 
 # Guided Docs
@@ -131,6 +131,10 @@ This skill is the natural starting point for learning in OpenCode as well.
 ## Zed support
 
 Works natively with the Zed Agent. Install to `~/.agents/skills/` (global) or `.agents/skills/` (project). Invoke with `/guided-docs` or `@guided-docs`, or ask the agent to use the skill. Follow the memory contract in Project Memory.
+
+## Codex support
+
+Works with OpenAI Codex (CLI, IDE extension, cloud agent). Install to `~/.agents/skills/` (global) or `.agents/skills/` (project). Invoke with `$guided-docs` or `/skills`. When the host can write files, emit `docs/repo-map.json`. Follow the memory contract in Project Memory. Recommend `guided-plan` when a change needs a plan, then stop.
 
 ## Modes
 

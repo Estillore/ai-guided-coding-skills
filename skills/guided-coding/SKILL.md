@@ -1,6 +1,6 @@
 ---
 name: guided-coding
-description: Ship the change. On a vanilla PHP tree, trace php.call before any file read. Use for implement this feature, fix this bug, or end-to-end. Edits code, runs tests, auto-fixes up to 3 loops, stays inside blast radius. Applies language-aware quality rules for TypeScript, React/Next.js, PHP/Laravel PHP, Rust/Laravel Rust, and Go/Laravel Go. Explicit test-first belongs to guided-tdd. Teaching belongs to guided-buddy. Works in Kiro, Grok, OpenCode, and Zed.
+description: Ship the change. On a vanilla PHP tree, trace php.call before any file read. Use for implement this feature, fix this bug, or end-to-end. Edits code, runs tests, auto-fixes up to 3 loops, stays inside blast radius. Applies language-aware quality rules for TypeScript, React/Next.js, PHP/Laravel PHP, Rust/Laravel Rust, and Go/Laravel Go. Explicit test-first belongs to guided-tdd. Teaching belongs to guided-buddy. Works in Kiro, Grok, OpenCode, Zed, and Codex.
 ---
 
 # Guided Coding
@@ -170,6 +170,16 @@ Zed discovers them automatically. The agent sees the skill catalog (name + descr
 - Automation contract: AI applies the complete minimal solution directly and reports evidence.
 - Follow the memory contract in Project Memory. Invoke `/guided-coding` on Zed's Write profile. There is no Guided Coding profile.
 - Agent profiles: a profile is a tool set plus a default model and carries **no prompt**, so it cannot hold the guided contract on its own. Pair the read-only `Guided Plan` / `Guided Buddy` profiles (`agents/zed/profiles.snippet.jsonc`) with the matching slash command.
+
+## Codex support
+
+Works with OpenAI Codex (CLI, IDE extension, cloud agent) via the Agent Skills standard.
+
+**Install locations**
+- Global (recommended): `~/.agents/skills/` (shared with Zed; prefer this over legacy `~/.codex/skills`)
+- Project only: `.agents/skills/` inside the worktree
+
+Invoke with `$guided-coding` or `/skills`. Codex edits and runs checks inside the active sandbox; keep `workspace-write` so harness commands and blast-radius fixes can run. Follow the memory contract in Project Memory. There is no separate Codex primary-agent set — skills carry the phase contract.
 
 **Note**  
 Zed Skills apply to the native Zed Agent. External Agents and Terminal Threads may use their own skill/instruction systems.
