@@ -366,7 +366,7 @@ Always state the recommendation clearly.
 guided-docs → guided-plan → guided-coding → guided-refactoring → guided-review → guided-verify
 ```
 
-Recommend `guided-refactoring` after coding, then stop. Do not auto-chain. Review and verify run only when the human invokes them.
+Recommend `guided-refactoring` after coding, then stop. Do not auto-chain. Review and verify run only when the human invokes them. For a session that chains through rapid testing without stopping, recommend `guided-release-the-beast`.
 
 Harness guidance surfaces passively inside guided-plan (Architecture mode) and guided-coding (Harness Power Mode) when the work is agentic. No separate skill required.
 

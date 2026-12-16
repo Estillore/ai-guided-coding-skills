@@ -24,8 +24,9 @@
 // for those two rungs -- a deliberate mode switch, which matches the skill's
 // "the human owns the contract" ownership rule.
 //
-// "Guided Coding" is intentionally absent: Zed's built-in Write profile already
-// has exactly the tool set that needs.
+// "Guided Coding" and "Release the beast" are intentionally absent: Zed's
+// built-in Write profile already has the edit + terminal tool set both need.
+// Pair Write with /guided-coding or /guided-release-the-beast.
 //
 // Profiles apply to the Zed Agent only. External Agent threads (e.g. the
 // OpenCode ACP bridge) ignore agent.profiles.

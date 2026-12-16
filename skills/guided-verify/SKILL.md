@@ -250,6 +250,7 @@ This skill is the final gate of the guided family. Actively recommend the right 
 | “Failures are structural / messy code” | → `guided-refactoring` |
 | “Failures are quality or security issues” | → `guided-review` |
 | “Infra/scaling growth needs a roadmap” | → `guided-infra` |
+| “Keep going until rapid testing passes” | → `guided-release-the-beast` |
 | All relevant checks green | → Stop. Loop is closed. |
 
 **Typical happy path (automation loop)**

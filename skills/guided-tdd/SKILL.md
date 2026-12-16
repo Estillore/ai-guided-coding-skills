@@ -37,6 +37,7 @@ Follow `docs/family-contract.md`. This skill is done only when all of these hold
 | Code is messy | → `guided-refactoring` |
 | Implementation done | → `guided-review` |
 | Check tests & coverage | → `guided-verify` |
+| Run the whole family until rapid testing passes | → `guided-release-the-beast` |
 
 **Default happy path (automation loop)**
 ```

@@ -18,6 +18,7 @@ MEMORY_SKILLS = (
     "guided-refactoring",
     "guided-verify",
     "guided-infra",
+    "guided-release-the-beast",
 )
 
 # Sentences that append a growing memory block into the always-on file.
@@ -166,6 +167,7 @@ class HostContractConsistencyTest(unittest.TestCase):
                 "guided-infra",
                 "guided-plan",
                 "guided-refactoring",
+                "guided-release-the-beast",
                 "guided-review",
                 "guided-tdd",
                 "guided-verify",
@@ -258,6 +260,7 @@ class HostContractConsistencyTest(unittest.TestCase):
             "guided-tdd",
             "guided-coding",
             "guided-refactoring",
+            "guided-release-the-beast",
             "guided-review",
             "guided-verify",
             "guided-infra",
@@ -309,6 +312,7 @@ class HostContractConsistencyTest(unittest.TestCase):
             "guided-tdd": "Strict test-first only.",
             "guided-coding": "Ship the change.",
             "guided-refactoring": "Clean structure without new behavior.",
+            "guided-release-the-beast": "Session orchestrator only.",
             "guided-review": "Quality and security findings only.",
             "guided-verify": "Close the loop with evidence.",
             "guided-infra": "Not a default loop step.",

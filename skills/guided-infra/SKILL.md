@@ -39,6 +39,7 @@ Follow `docs/family-contract.md`. This skill is done only when all of these hold
 | “Infra change introduced a quality/security risk” | → `guided-review` |
 | “Confirm the infra change actually works” | → `guided-verify` |
 | “Document the current infrastructure reality” | → `guided-docs` (repo-map) |
+| “Ship in-repo infra fixes and keep going until rapid passes” | → `guided-release-the-beast` |
 
 **Where it fires in the loop**
 ```

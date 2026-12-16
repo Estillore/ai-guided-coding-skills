@@ -20,6 +20,7 @@ SKILLS = (
     "guided-refactoring",
     "guided-review",
     "guided-verify",
+    "guided-release-the-beast",
 )
 OPENCODE_AGENTS = (
     "guided-plan.md",
@@ -28,6 +29,7 @@ OPENCODE_AGENTS = (
     "guided-review.md",
     "guided-verify.md",
     "guided-buddy.md",
+    "guided-release-the-beast.md",
 )
 
 

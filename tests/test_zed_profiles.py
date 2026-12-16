@@ -139,6 +139,7 @@ class ZedProfileSnippetTest(unittest.TestCase):
         raw = SNIPPET.read_text(encoding="utf-8")
         self.assertIn("/guided-plan", raw)
         self.assertIn("/guided-buddy", raw)
+        self.assertIn("/guided-release-the-beast", raw)
         self.assertRegex(raw, re.compile(r"%APPDATA%.Zed.settings\.json"))
 
 

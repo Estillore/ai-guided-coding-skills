@@ -11,17 +11,22 @@ scans those roots per current docs; `~/.codex/skills` is legacy only.
 Exclusive trigger order (load one, then stop):
 
 1. teach / coach / pair / Odin → `$guided-buddy`
-2. mental model / repo-map → `$guided-docs`
-3. design / layout / visual direction → `$guided-frontend`
-4. plan / architecture → `$guided-plan`
-5. explicit TDD / coverage gate → `$guided-tdd`
-6. implement / fix → `$guided-coding`
-7. clean structure, no new behavior → `$guided-refactoring`
-8. review findings → `$guided-review`
-9. run checks / evidence → `$guided-verify`
-10. infra / growth roadmap → `$guided-infra`
+2. release the beast / session-wide orchestration → `$guided-release-the-beast`
+3. mental model / repo-map → `$guided-docs`
+4. design / layout / visual direction → `$guided-frontend`
+5. plan / architecture → `$guided-plan`
+6. explicit TDD / coverage gate → `$guided-tdd`
+7. implement / fix → `$guided-coding`
+8. clean structure, no new behavior → `$guided-refactoring`
+9. review findings → `$guided-review`
+10. run checks / evidence → `$guided-verify`
+11. infra / growth roadmap → `$guided-infra`
 
 Do not auto-chain. Name the next skill in one line, then stop.
+
+Exception: `$guided-release-the-beast` chains phases until rapid testing
+`RAPID: PASS` (receipt required). `SKIP` is not a pass. Teaching still
+yields to `$guided-buddy`.
 
 ## Host capabilities
 
