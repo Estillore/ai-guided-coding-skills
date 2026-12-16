@@ -1,0 +1,23 @@
+# Paste under ~/.codex/config.toml (or a trusted project .codex/config.toml).
+# Every server starts disabled. Set enabled = true after install + review.
+# Replace <GUIDED_MCP> with the absolute path to ~/.guided/mcp.
+
+[mcp_servers.phpstan]
+command = "php"
+args = ["<GUIDED_MCP>/mcp-phpstan-server/bin/mcp-phpstan"]
+enabled = false
+
+[mcp_servers.phpcs]
+command = "php"
+args = ["<GUIDED_MCP>/mcp-phpcs-server/bin/mcp-phpcs"]
+enabled = false
+
+[mcp_servers.php-composer]
+command = "php"
+args = ["<GUIDED_MCP>/php-composer-mcp.phar"]
+enabled = false
+
+[mcp_servers.laravel-boost]
+command = "php"
+args = ["<LARAVEL_PROJECT>/artisan", "boost:mcp"]
+enabled = false

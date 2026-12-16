@@ -26,7 +26,7 @@ php artisan boost:install
 
 Replace `<GUIDED_MCP>` in the snippets with your absolute `~/.guided/mcp`
 path, e.g. `C:/Users/you/.guided/mcp` (forward slashes work on Windows).
-`guided_run.py mcp --print-snippet <opencode|kiro|zed|grok>` prints the
+`guided_run.py mcp --print-snippet <opencode|kiro|zed|grok|codex>` prints the
 same blocks with paths already resolved.
 
 Nothing here auto-registers: these files live under `~/.guided/mcp/` as
@@ -42,6 +42,8 @@ reference only, so every server is disabled until you paste + flip its flag.
   File. Absent = disabled; pasted = enabled.
 - **Grok** — merge `grok-mcp.json` into Grok's MCP config per Grok docs
   (standard `mcpServers` shape; verify path for your Grok build).
+- **Codex** — merge `codex-config.toml` into `~/.codex/config.toml` (or a
+  trusted project `.codex/config.toml`), set `enabled = true` per server.
 
 `laravel-boost` needs `cwd` = the Laravel project root (most clients default
 the server cwd to the workspace — open the Laravel project itself), or use an

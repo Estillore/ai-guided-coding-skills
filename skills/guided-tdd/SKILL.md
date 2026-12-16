@@ -1,6 +1,6 @@
 ---
 name: guided-tdd
-description: Strict test-first only. Use when the user explicitly asks for TDD, red-green-refactor, or a 100% coverage gate on touched code. Writes the failing test, runs it, then the minimal implementation. General implementation belongs to guided-coding. Works in Kiro, Grok, OpenCode, and Zed.
+description: Strict test-first only. Use when the user explicitly asks for TDD, red-green-refactor, or a 100% coverage gate on touched code. Writes the failing test, runs it, then the minimal implementation. General implementation belongs to guided-coding. Works in Kiro, Grok, OpenCode, Zed, and Codex.
 ---
 
 # Guided TDD
@@ -54,6 +54,10 @@ Install to `~/.config/opencode/skills/` or `.opencode/skills/`. Invoke this skil
 ## Zed support
 
 Install to `~/.agents/skills/` (global) or `.agents/skills/` (project). Invoke with `/guided-tdd` or `@guided-tdd` on the Write profile. Write the failing test to disk and run it. Follow the memory contract in Project Memory.
+
+## Codex support
+
+Install to `~/.agents/skills/` (global) or `.agents/skills/` (project). Invoke with `$guided-tdd` or `/skills`. Write the failing test to disk and run it under the Codex sandbox. Follow the memory contract in Project Memory.
 
 ## Automation Process (strict)
 

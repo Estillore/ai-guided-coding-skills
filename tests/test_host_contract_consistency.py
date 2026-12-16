@@ -128,9 +128,8 @@ class HostContractConsistencyTest(unittest.TestCase):
         coding = read("skills/guided-coding/SKILL.md")
         contract = read("docs/family-contract.md")
         self.assertIn(
-            "Optional design packs install in the app repo, are not family "
-            "members, and the Design lane classifies each surface as "
-            "existing, web app, or website.",
+            "Optional external design packs may still be installed in the app "
+            "repo. `guided-frontend` owns the design decision inside the family.",
             contract,
         )
         for phrase in (
@@ -151,6 +150,8 @@ class HostContractConsistencyTest(unittest.TestCase):
         ):
             self.assertIn(phrase, coding, phrase)
         self.assertNotIn("then `design-taste-frontend`", coding)
+        frontend = read("skills/guided-frontend/SKILL.md")
+        self.assertIn("Design the UI surface before implementation.", frontend)
         names = sorted(
             p.name for p in (ROOT / "skills").iterdir()
             if p.is_dir() and not p.name.startswith((".", "_"))
@@ -161,6 +162,7 @@ class HostContractConsistencyTest(unittest.TestCase):
                 "guided-buddy",
                 "guided-coding",
                 "guided-docs",
+                "guided-frontend",
                 "guided-infra",
                 "guided-plan",
                 "guided-refactoring",
@@ -238,16 +240,19 @@ class HostContractConsistencyTest(unittest.TestCase):
         )
 
 
-    def test_skill_frontmatter_is_zed_loadable(self):
-        """Zed loads a skill only when the closing --- is its own line.
+    def test_skill_frontmatter_is_zed_and_codex_loadable(self):
+        """Zed/Codex load a skill only when the closing --- is its own line.
 
-        A fence glued to the description is not a closing delimiter, so Zed
-        reports that the skill failed to load. Descriptions must also stay
-        inside Zed's 1..1024 character gate.
+        A fence glued to the description is not a closing delimiter, so the
+        host reports that the skill failed to load. Descriptions must also
+        stay inside the Agent Skills 1..1024 character gate (Codex follows
+        that spec; older experimental Codex docs used a tighter 500-char
+        cap that no longer applies).
         """
         for skill in (
             "guided-buddy",
             "guided-docs",
+            "guided-frontend",
             "guided-plan",
             "guided-tdd",
             "guided-coding",
@@ -267,13 +272,29 @@ class HostContractConsistencyTest(unittest.TestCase):
                 self.assertFalse(description.endswith("---"), description)
                 self.assertGreaterEqual(len(description), 1)
                 self.assertLessEqual(len(description), 1024)
+                self.assertLessEqual(len(skill), 64)
                 self.assertNotRegex(description, r":\s")
                 self.assertEqual(lines[3], "---")
+                self.assertIn("Codex", description)
+
+    def test_skills_document_codex_host_wiring(self):
+        plan = read("skills/guided-plan/SKILL.md")
+        self.assertIn("## Codex support", plan)
+        self.assertIn("validate-plan", plan)
+        self.assertIn("~/.agents/skills/", plan)
+        self.assertIn("$guided-plan", plan)
+        readme = read("README.md")
+        self.assertIn("**Codex**", readme)
+        self.assertIn("./install.sh codex", readme)
+        agents = read("agents/codex/AGENTS.md")
+        self.assertIn("$guided-coding", agents)
+        self.assertIn("workspace-write", agents)
 
     def test_each_skill_has_exclusive_trigger_and_evals(self):
         exclusive = {
             "guided-buddy": "Learning coach only.",
             "guided-docs": "Does not teach step-by-step",
+            "guided-frontend": "Design the UI surface before implementation.",
             "guided-plan": "Does not implement",
             "guided-tdd": "Strict test-first only.",
             "guided-coding": "Ship the change.",

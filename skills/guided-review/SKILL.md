@@ -1,6 +1,6 @@
 ---
 name: guided-review
-description: Quality and security findings only. Use for review, what should I strengthen, or before merge. Report file:line findings that pass the confidence gate. Running the suite is guided-verify. Works in Kiro, Grok, OpenCode, and Zed.
+description: Quality and security findings only. Use for review, what should I strengthen, or before merge. Report file:line findings that pass the confidence gate. Running the suite is guided-verify. Works in Kiro, Grok, OpenCode, Zed, and Codex.
 ---
 
 # Guided Review
@@ -89,6 +89,10 @@ The `guided-review` primary applies fixes. The `guided-reviewer` subagent is rea
 ## Zed support
 
 Works natively with the Zed Agent. Install to `~/.agents/skills/` (global) or `.agents/skills/` (project). Invoke with `/guided-review` or `@guided-review` on the Write profile. Auto-fix CRITICAL and HIGH only when the active host can edit. Follow the memory contract in Project Memory.
+
+## Codex support
+
+Works with OpenAI Codex (CLI, IDE extension, cloud agent). Install to `~/.agents/skills/` (global) or `.agents/skills/` (project). Invoke with `$guided-review` or `/skills`. Codex can edit under `workspace-write`, so auto-fix CRITICAL and HIGH when that sandbox is active. Follow the memory contract in Project Memory.
 
 ## Core Rules
 

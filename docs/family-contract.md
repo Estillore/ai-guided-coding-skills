@@ -53,7 +53,7 @@ Update `AGENTS.md` in place. Replace the `## Guided` section. Do not create `doc
 
 ## File budget
 
-OpenCode and Zed already load `AGENTS.md`. Update that file in place. Do not create `docs/guided-memory.md`, `docs/project-notes/`, or a new `docs/plans/<slug>.json` per pass.
+OpenCode, Zed, and Codex already load `AGENTS.md`. Update that file in place. Do not create `docs/guided-memory.md`, `docs/project-notes/`, or a new `docs/plans/<slug>.json` per pass.
 
 Write at most:
 

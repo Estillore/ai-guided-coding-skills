@@ -17,6 +17,7 @@ ROOT = Path(__file__).resolve().parents[1]
 SCRIPT = ROOT / "scripts" / "guided_run.py"
 
 # The install contract: every tool resolves its skills to this path under $HOME.
+# Codex shares the Agent Skills root with Zed; sync checks that path once.
 SKILL_ROOTS = {
     "kiro": Path(".kiro") / "skills",
     "grok": Path(".grok") / "skills",
@@ -333,7 +334,7 @@ class SyncCliTest(unittest.TestCase):
 
 
 class InstallerContractTest(unittest.TestCase):
-    """The installers must both drive the same four tool roots."""
+    """The installers must both drive the same skill roots (+ Codex extras)."""
 
     INSTALLERS = (ROOT / "install.ps1", ROOT / "install.sh")
 
@@ -360,6 +361,17 @@ class InstallerContractTest(unittest.TestCase):
                               text.replace("\\", "/"))
                 self.assertTrue((ROOT / "agents" / "zed" / "profiles.snippet.jsonc")
                                 .is_file())
+
+    def test_codex_install_shares_agents_root_and_ships_routing(self):
+        for script in self.INSTALLERS:
+            text = script.read_text(encoding="utf-8")
+            with self.subTest(script=script.name):
+                self.assertIn("codex", text.lower())
+                self.assertIn("agents/codex/AGENTS.md",
+                              text.replace("\\", "/"))
+                self.assertIn(".codex", text.lower())
+        self.assertTrue((ROOT / "agents" / "codex" / "AGENTS.md").is_file())
+        self.assertTrue((ROOT / "mcp" / "codex-config.toml").is_file())
 
 
 if __name__ == "__main__":

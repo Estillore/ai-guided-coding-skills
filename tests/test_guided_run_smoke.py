@@ -225,6 +225,13 @@ class McpTest(unittest.TestCase):
                     all(s in data[top_key] for s in SERVERS),
                     msg="missing servers in %s: %r" % (platform, data))
 
+    def test_codex_snippet_is_toml_shaped(self):
+        r = run_guided("mcp", "--print-snippet", "codex")
+        self.assertEqual(r.returncode, 0, msg=r.stdout + r.stderr)
+        for name in SERVERS:
+            self.assertIn("[mcp_servers.%s]" % name, r.stdout)
+        self.assertIn("enabled = false", r.stdout)
+
     def test_bad_platform_fails(self):
         r = run_guided("mcp", "--print-snippet", "not-a-platform")
         self.assertEqual(r.returncode, 1, msg=r.stdout + r.stderr)

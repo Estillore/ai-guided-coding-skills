@@ -1,6 +1,6 @@
 ---
 name: guided-frontend
-description: Design the UI surface before implementation. Use for design, layout, visual direction, landing page, dashboard, or "how should this look". Classifies the surface, picks a design direction (anti-slop, design-system aware, motion-aware), and outputs a short design decision. Does not implement. Hands off to guided-plan or guided-coding. Works in Kiro, Grok, OpenCode, and Zed.
+description: Design the UI surface before implementation. Use for design, layout, visual direction, landing page, dashboard, or "how should this look". Classifies the surface, picks a design direction (anti-slop, design-system aware, motion-aware), and outputs a short design decision. Does not implement. Hands off to guided-plan or guided-coding. Works in Kiro, Grok, OpenCode, Zed, and Codex.
 ---
 
 # Guided Frontend
@@ -115,6 +115,10 @@ When the human already has a visual direction, restate it accurately, map only f
 - Auto-chaining into `guided-coding` or `guided-plan`.
 - Generic "make it modern" advice without a concrete direction.
 - Overriding a strong existing design system.
+
+## Codex support
+
+Works with OpenAI Codex (CLI, IDE extension, cloud agent). Install to `~/.agents/skills/` (global) or `.agents/skills/` (project). Invoke with `$guided-frontend` or `/skills`. Record `ui.surface` in `AGENTS.md`, then stop. Do not implement from this skill.
 
 ## Connected workflow
 

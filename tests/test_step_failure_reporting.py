@@ -27,7 +27,8 @@ class ShExitCodeContractTest(unittest.TestCase):
 
     def test_bad_cwd_is_reported_not_raised(self):
         """M1: this used to raise NotADirectoryError straight through."""
-        rc, out = g.sh(["git", "--version"], "C:/no/such/dir")
+        missing = "C:/no/such/dir" if IS_NT else "/no/such/guided-cwd"
+        rc, out = g.sh(["git", "--version"], missing)
         self.assertEqual(rc, g.SH_NO_ENVIRONMENT)
         self.assertIn("cannot run in", out)
 

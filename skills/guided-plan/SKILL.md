@@ -1,6 +1,6 @@
 ---
 name: guided-plan
-description: Write a short or full testable plan and stop. Use for plan, architecture, phased plan, or decide the structure first. Emits Plan IR and runs validate-plan when the host can write and run a shell. Does not implement and does not auto-chain. Works in Kiro, Grok, OpenCode, and Zed.
+description: Write a short or full testable plan and stop. Use for plan, architecture, phased plan, or decide the structure first. Emits Plan IR and runs validate-plan when the host can write and run a shell. Does not implement and does not auto-chain. Works in Kiro, Grok, OpenCode, Zed, and Codex.
 ---
 
 # Guided Plan
@@ -135,6 +135,10 @@ Shell access on that agent is an inspection allowlist.
 
 Works natively with the Zed Agent. Install to `~/.agents/skills/` (global) or `.agents/skills/` (project). Invoke with `/guided-plan` or `@guided-plan` on the Guided Plan profile. On the Zed Guided Plan profile, deliver the plan in chat and stop. That profile cannot write files or run a terminal, so it does not run validate-plan. Record facts in `AGENTS.md` only after the human switches to a profile that can write. Fall back to `docs/guided-memory.md` only when `AGENTS.md` is absent.
 
+## Codex support
+
+Works with OpenAI Codex (CLI, IDE extension, cloud agent) via the Agent Skills standard. Install to `~/.agents/skills/` (global; same root Zed uses) or `.agents/skills/` (project). Invoke with `$guided-plan` or `/skills`. Codex can write files and run a shell under its sandbox (default `workspace-write` with `approval_policy = on-request` in `~/.codex/config.toml`), so write `docs/plans/current.json` and run validate-plan until it prints `PLAN IR: PASS`. Global routing installs to `~/.codex/AGENTS.md`; project memory stays in the repo `AGENTS.md`.
+
 ## Documentation is Truth (highest priority for every recommendation)
 
 Plans must produce code that a teammate will recognize as “the standard way the official docs recommend.”
@@ -168,7 +172,7 @@ Record the chosen source of standards in project memory. When Harness is recomme
 - Read only returned ranges plus the smallest surrounding context; use `glob`/`grep` for strings, configuration, generated files, and unsupported languages.
 - Detect capability before use. If unavailable, fall back to codemap + `glob`/`grep` + ranged `read`, and never claim LSP was used.
 - Treat semantic results as navigation evidence, not verification; run the relevant project checks after changes.
-- Shell inspection (`git log`, `git diff`, `rg`, `wc`) is a separate capability from LSP and is host-dependent: the OpenCode planner and architect have a read-only allowlist, other hosts and the Zed `Guided Plan` profile do not. Detect it, never assume it.
+- Shell inspection (`git log`, `git diff`, `rg`, `wc`) is a separate capability from LSP and is host-dependent: the OpenCode planner and architect have a read-only allowlist; Codex can run shell under its sandbox; the Zed `Guided Plan` profile cannot. Detect it, never assume it.
 
 ## Core Rules
 
