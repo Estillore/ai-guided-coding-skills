@@ -1,6 +1,6 @@
 ---
 name: guided-docs
-description: Map a library or codebase before implementation. On vanilla PHP, the map is the entry-to-callee trace, not a file dump. Use for mental model, repo-map, what does this code do, or architecture snapshot. Writes docs/repo-map.json when the host can write files. Does not teach step-by-step (guided-buddy) and does not write the plan (guided-plan). Works in Kiro, Grok, OpenCode, Zed, and Codex.
+description: Map a library or codebase before implementation. On vanilla PHP, the map is the entry-to-callee trace, not a file dump. Use for mental model, repo-map, what does this code do, or architecture snapshot. Writes docs/repo-map.json when the host can write files. Does not teach step-by-step (guided-buddy) and does not write the plan (guided-plan). Works in Kiro, Grok, OpenCode, Zed, Codex, and DeepSeek Harness (dsh).
 ---
 
 # Guided Docs
@@ -51,7 +51,7 @@ Follow `docs/family-contract.md`. This skill is done only when all of these hold
 
 When learning existing project code (not just a library):
 
-- First check `AGENTS.md` (OpenCode, Zed, Codex), then read-only fallbacks `.grok/project-memory.md`, `.kiro/project-memory.md`, `CLAUDE.md`, `docs/project-notes/`.
+- First check `AGENTS.md` (OpenCode, Zed, Codex, DeepSeek Harness), then read-only fallbacks `.grok/project-memory.md`, `.kiro/project-memory.md`, `CLAUDE.md`, `docs/project-notes/`.
 - If present, load it and use it as the starting point for the mental model.
 - After extracting new high-value facts about architecture, conventions, or gotchas, follow the memory contract so later sessions start smarter. Replace the `## Guided` section of `AGENTS.md`. Create `docs/guided-memory.md` only when `AGENTS.md` is absent. Overwrite `docs/plans/current.json`. Do not write `docs/plans/<slug>.json`. Do not append a project-memory section to `AGENTS.md`.
 
@@ -135,6 +135,11 @@ Works natively with the Zed Agent. Install to `~/.agents/skills/` (global) or `.
 ## Codex support
 
 Works with OpenAI Codex (CLI, IDE extension, cloud agent). Install to `~/.agents/skills/` (global) or `.agents/skills/` (project). Invoke with `$guided-docs` or `/skills`. When the host can write files, emit `docs/repo-map.json`. Follow the memory contract in Project Memory. Recommend `guided-plan` when a change needs a plan, then stop.
+
+
+## DeepSeek Harness (dsh) support
+
+Works with DeepSeek Harness (`dsh`). Install to `~/.agents/skills/` (global; shared with Zed/Codex) or `.agents/skills/` / `.dsh/skills/` (project). Invoke with `/guided-docs` or the `skill` tool. When the host can write files, emit `docs/repo-map.json`. Follow the memory contract in Project Memory. Recommend `guided-plan` when a change needs a plan, then stop.
 
 ## Modes
 

@@ -1,6 +1,6 @@
 ---
 name: guided-coding
-description: Ship the change. On a vanilla PHP tree, trace php.call before any file read. Use for implement this feature, fix this bug, or end-to-end. Edits code, runs tests, auto-fixes up to 3 loops, stays inside blast radius. Applies language-aware quality rules for TypeScript, React/Next.js, PHP/Laravel PHP, Rust/Laravel Rust, and Go/Laravel Go. Explicit test-first belongs to guided-tdd. Teaching belongs to guided-buddy. Works in Kiro, Grok, OpenCode, Zed, and Codex.
+description: Ship the change. On a vanilla PHP tree, trace php.call before any file read. Use for implement this feature, fix this bug, or end-to-end. Edits code, runs tests, auto-fixes up to 3 loops, stays inside blast radius. Applies language-aware quality rules for TypeScript, React/Next.js, PHP/Laravel PHP, Rust/Laravel Rust, and Go/Laravel Go. Explicit test-first belongs to guided-tdd. Teaching belongs to guided-buddy. Works in Kiro, Grok, OpenCode, Zed, Codex, and DeepSeek Harness (dsh).
 ---
 
 # Guided Coding
@@ -183,6 +183,17 @@ Invoke with `$guided-coding` or `/skills`. Codex edits and runs checks inside th
 
 **Note**  
 Zed Skills apply to the native Zed Agent. External Agents and Terminal Threads may use their own skill/instruction systems.
+
+
+## DeepSeek Harness (dsh) support
+
+Works with DeepSeek Harness (`dsh`) via the Agent Skills standard.
+
+**Install locations**
+- Global (recommended): `~/.agents/skills/` (shared with Zed/Codex; avoid a second copy under `~/.dsh/skills`)
+- Project only: `.agents/skills/` or `.dsh/skills/` inside the worktree (project `.dsh/skills` wins over `.agents/skills`)
+
+Invoke with `/guided-coding` or the `skill` tool. Prefer permission preset `workspace-write` (`~/.dsh/settings.yaml` / `DSH_PERMISSION_MODE`) so harness commands and blast-radius fixes can run. Approval `ask` may prompt; a refused command is SKIP, never PASS. Follow the memory contract in Project Memory. Skills carry the phase contract — no OpenCode primary set.
 
 ## Documentation is Truth (highest priority for every recommendation)
 

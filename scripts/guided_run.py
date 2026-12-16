@@ -2520,8 +2520,39 @@ def print_mcp_snippet(platform, repo):
         lines.append("enabled = false")
         lines.append("")
         print("\n".join(lines).rstrip() + "\n")
+    elif platform == "dsh":
+        # DeepSeek Harness mounts one @deepseek-ai/dsh-mcp-client per server
+        # in cordis.patch.yml. disabled: true keeps them off until reviewed.
+        lines = [
+            "# Paste into ~/.dsh/profiles/web/cordis.patch.yml "
+            "(or headless / custom).",
+            "# Set disabled: false after review.",
+            "",
+            "- insert:",
+        ]
+        for name, (cmd, _) in blocks.items():
+            args = ", ".join("'%s'" % a for a in cmd[1:])
+            lines.append("  - id: mcp-%s" % name)
+            lines.append("    name: '@deepseek-ai/dsh-mcp-client'")
+            lines.append("    disabled: true")
+            lines.append("    config:")
+            lines.append("      serverName: %s" % name)
+            lines.append("      transport: stdio")
+            lines.append("      command: %s" % cmd[0])
+            lines.append("      args: [%s]" % args)
+            lines.append("")
+        lines.append("  - id: mcp-playwright")
+        lines.append("    name: '@deepseek-ai/dsh-mcp-client'")
+        lines.append("    disabled: true")
+        lines.append("    config:")
+        lines.append("      serverName: playwright")
+        lines.append("      transport: stdio")
+        lines.append("      command: npx")
+        lines.append("      args: ['@playwright/mcp@latest']")
+        lines.append("")
+        print("\n".join(lines).rstrip() + "\n")
     else:
-        print("unknown platform: %s (opencode|kiro|zed|grok|codex)"
+        print("unknown platform: %s (opencode|kiro|zed|grok|codex|dsh)"
               % platform)
         return 1
     return 0
@@ -2688,9 +2719,10 @@ def cmd_lsp(args):
 # single source of truth and every installed copy must be byte-identical to
 # it. Foreign skills that merely share a root (e.g. ~/.agents/skills) are
 # deliberately ignored: a shared root is not drift.
-# Codex and Zed both use ~/.agents/skills (Agent Skills standard); the sync
-# gate checks that path once under the zed key. The codex installer target
-# writes the same root plus ~/.codex/AGENTS.md routing.
+# Codex, Zed, and DeepSeek Harness (dsh) share ~/.agents/skills (Agent Skills
+# / dsh user-agents root). The sync gate checks that path once under the zed
+# key. The codex / dsh installer targets write the same root plus host
+# AGENTS.md routing (~/.codex/AGENTS.md, ~/.dsh/AGENTS.md).
 TOOL_SKILL_PATHS = (
     ("kiro", os.path.join(".kiro", "skills")),
     ("grok", os.path.join(".grok", "skills")),

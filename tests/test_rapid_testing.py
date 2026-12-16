@@ -445,7 +445,7 @@ class SkillTextTest(unittest.TestCase):
         for phrase in ("Layer 1", "Layer 2", "Layer 3",
                        "only Layer 3 proves correctness",
                        "never production", "playwright.dev",
-                       "Codex", "network_access"):
+                       "Codex", "DeepSeek Harness", "network_access"):
             self.assertIn(phrase, ref, phrase)
 
     def test_coding_and_review_point_at_the_lane_without_auto_chain(self):
@@ -458,12 +458,15 @@ class SkillTextTest(unittest.TestCase):
     def test_evals_cover_rapid_testing(self):
         self.assertIn("GV-03", read("skills/guided-verify/evals/scenarios.md"))
 
-    def test_rapid_hosts_include_codex(self):
+    def test_rapid_hosts_include_codex_and_dsh(self):
         ref = read("skills/guided-verify/references/rapid-testing.md")
         self.assertIn(
-            "OpenCode, Kiro, Grok, Zed, and Codex behave the same", ref
+            "OpenCode, Kiro, Grok, Zed, Codex, and DeepSeek Harness (dsh) "
+            "behave the same",
+            ref,
         )
         self.assertIn("Codex sandbox notes", ref)
+        self.assertIn("DeepSeek Harness (dsh) sandbox notes", ref)
         self.assertIn("sandbox_workspace_write", ref)
 
 

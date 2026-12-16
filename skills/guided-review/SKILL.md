@@ -1,6 +1,6 @@
 ---
 name: guided-review
-description: Quality and security findings only. Use for review, what should I strengthen, or before merge. Report file:line findings that pass the confidence gate. Running the suite is guided-verify. Works in Kiro, Grok, OpenCode, Zed, and Codex.
+description: Quality and security findings only. Use for review, what should I strengthen, or before merge. Report file:line findings that pass the confidence gate. Running the suite is guided-verify. Works in Kiro, Grok, OpenCode, Zed, Codex, and DeepSeek Harness (dsh).
 ---
 
 # Guided Review
@@ -93,6 +93,11 @@ Works natively with the Zed Agent. Install to `~/.agents/skills/` (global) or `.
 ## Codex support
 
 Works with OpenAI Codex (CLI, IDE extension, cloud agent). Install to `~/.agents/skills/` (global) or `.agents/skills/` (project). Invoke with `$guided-review` or `/skills`. Codex can edit under `workspace-write`, so auto-fix CRITICAL and HIGH when that sandbox is active. Follow the memory contract in Project Memory.
+
+
+## DeepSeek Harness (dsh) support
+
+Works with DeepSeek Harness (`dsh`). Install to `~/.agents/skills/` (global) or `.agents/skills/` / `.dsh/skills/` (project). Invoke with `/guided-review` or the `skill` tool. dsh can edit under `workspace-write`, so auto-fix CRITICAL and HIGH when that preset is active. Follow the memory contract in Project Memory.
 
 ## Core Rules
 

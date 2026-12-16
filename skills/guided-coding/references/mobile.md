@@ -22,7 +22,7 @@ Record `framework + major version + source of standards: official docs` in proje
 python ~/.guided/scripts/guided_run.py mobile --repo <dir>
 ```
 
-Detects the stacks above and runs the checks the machine can run. Exit 0 on PASS or SKIP, 1 on FAIL. A missing toolchain (for example `xcodebuild` on Linux, or no Flutter SDK) reports SKIP with the reason; a SKIP is never a pass. It never installs a toolchain and never builds a store release. On Codex, run under `workspace-write` (shell allowed); a sandbox or approval block is SKIP with the host limit, same as other hosts.
+Detects the stacks above and runs the checks the machine can run. Exit 0 on PASS or SKIP, 1 on FAIL. A missing toolchain (for example `xcodebuild` on Linux, or no Flutter SDK) reports SKIP with the reason; a SKIP is never a pass. It never installs a toolchain and never builds a store release. On Codex or DeepSeek Harness (dsh), run under `workspace-write` (shell allowed); a sandbox or approval block is SKIP with the host limit, same as other hosts.
 
 | Stack | Checks (when the tool exists) |
 |-------|-------------------------------|

@@ -1,16 +1,17 @@
 # Install AI Guided Coding Skills (Windows)
 # Usage:
-#   .\install.ps1                 # all tools (kiro + grok + opencode + zed + codex)
+#   .\install.ps1                 # all tools (kiro + grok + opencode + zed + codex + dsh)
 #   .\install.ps1 -Target all
 #   .\install.ps1 -Target kiro
 #   .\install.ps1 -Target grok
 #   .\install.ps1 -Target opencode
 #   .\install.ps1 -Target zed
 #   .\install.ps1 -Target codex
+#   .\install.ps1 -Target dsh
 #   .\install.ps1 -Target both    # kiro + grok only (legacy)
 
 param(
-    [ValidateSet("kiro", "grok", "opencode", "zed", "codex", "both", "all")]
+    [ValidateSet("kiro", "grok", "opencode", "zed", "codex", "dsh", "both", "all")]
     [string]$Target = "all"
 )
 
@@ -24,6 +25,7 @@ $AgentsDir = Join-Path $Root "agents"
 $Steering = Join-Path $Root "steering\ponytail.md"
 $ZedProfiles = Join-Path $Root "agents\zed\profiles.snippet.jsonc"
 $CodexAgents = Join-Path $Root "agents\codex\AGENTS.md"
+$DshAgents = Join-Path $Root "agents\dsh\AGENTS.md"
 
 if (-not (Test-Path $Skills)) {
     Write-Error "skills/ not found. Run this script from the ai-guided-coding-skills repo."
@@ -108,6 +110,33 @@ function Install-Codex {
     Write-Host "    sandbox  -> prefer workspace-write + on-request in ~/.codex/config.toml"
 }
 
+function Install-Dsh {
+    # Current dsh docs: ~/.agents/skills (rank 500) shared with Zed/Codex.
+    # Prefer that over ~/.dsh/skills so one tree serves all three hosts.
+    $dest = Join-Path $HOME ".agents\skills"
+    Copy-SkillsTo $dest
+    $dshHome = Join-Path $HOME ".dsh"
+    New-Item -ItemType Directory -Force -Path $dshHome | Out-Null
+    if (Test-Path $DshAgents) {
+        $agentsMd = Join-Path $dshHome "AGENTS.md"
+        if (-not (Test-Path $agentsMd)) {
+            Copy-Item -Path $DshAgents -Destination $agentsMd -Force
+            Write-Host "OK  dsh      -> $dest  (shared Agent Skills root)"
+            Write-Host "    AGENTS   -> $agentsMd"
+        } else {
+            $guided = Join-Path $dshHome "AGENTS.guided.md"
+            Copy-Item -Path $DshAgents -Destination $guided -Force
+            Write-Host "OK  dsh      -> $dest  (shared Agent Skills root)"
+            Write-Host "    AGENTS   -> $guided (merge into AGENTS.md)"
+        }
+    } else {
+        Write-Host "OK  dsh      -> $dest  (shared Agent Skills root)"
+    }
+    Write-Host "    invoke   -> /guided-coding or skill tool  (restart dsh if catalog looks stale)"
+    Write-Host "    sandbox  -> prefer workspace-write (+ ask) in ~/.dsh/settings.yaml"
+    Write-Host "    note     -> do not also install under ~/.dsh/skills (duplicate load)"
+}
+
 Write-Host "Installing guided skills (target: $Target)..."
 Write-Host ""
 
@@ -134,6 +163,7 @@ switch ($Target) {
     "opencode" { Install-OpenCode }
     "zed"      { Install-Zed }
     "codex"    { Install-Codex }
+    "dsh"      { Install-Dsh }
     "both"     { Install-Kiro; Install-Grok }
     "all"      {
         Install-Kiro
@@ -141,6 +171,7 @@ switch ($Target) {
         Install-OpenCode
         Install-Zed
         Install-Codex
+        Install-Dsh
     }
 }
 

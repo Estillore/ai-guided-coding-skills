@@ -17,7 +17,10 @@ With GUIDED_DB_AUDIT_DSN set (sqlite:/// or mysql://) it also reads the live
 schema read-only. It never writes, and a live check that did not run is SKIP.
 On Codex, file-only audits need shell under `workspace-write`; a live DSN
 check also needs network (`sandbox_workspace_write.network_access = true` or
-equivalent). Blocked network or missing DSN is SKIP, never PASS.
+equivalent). On DeepSeek Harness (dsh), file-only audits need shell under
+`workspace-write` (+ approval `ask`); the sandbox does not gate network, so a
+live DSN check needs only approval and a reachable DSN. Blocked network,
+refused approval, or missing DSN is SKIP, never PASS.
 
 ## Design step before migrations
 

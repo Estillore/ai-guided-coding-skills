@@ -26,8 +26,8 @@ php artisan boost:install
 
 Replace `<GUIDED_MCP>` in the snippets with your absolute `~/.guided/mcp`
 path, e.g. `C:/Users/you/.guided/mcp` (forward slashes work on Windows).
-`guided_run.py mcp --print-snippet <opencode|kiro|zed|grok|codex>` prints the
-same blocks with paths already resolved.
+`guided_run.py mcp --print-snippet <opencode|kiro|zed|grok|codex|dsh>` prints
+the same blocks with paths already resolved.
 
 Nothing here auto-registers: these files live under `~/.guided/mcp/` as
 reference only, so every server is disabled until you paste + flip its flag.
@@ -46,6 +46,10 @@ reference only, so every server is disabled until you paste + flip its flag.
   trusted project `.codex/config.toml`), set `enabled = true` per server.
   Includes optional `playwright` (`npx @playwright/mcp@latest`) for manual
   browser exploration; rapid-test receipts still come from `guided_run.py rapid`.
+- **DeepSeek Harness (dsh)** — merge `dsh-cordis.patch.yml` into
+  `~/.dsh/profiles/web/cordis.patch.yml` (or headless/custom), set
+  `disabled: false` per server. Same PHP servers + optional Playwright via
+  `@deepseek-ai/dsh-mcp-client`. Restart `dsh web` after changing the patch.
 
 `laravel-boost` needs `cwd` = the Laravel project root (most clients default
 the server cwd to the workspace — open the Laravel project itself), or use an

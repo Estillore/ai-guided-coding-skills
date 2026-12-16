@@ -1,6 +1,6 @@
 ---
 name: guided-buddy
-description: Learning coach only. Use for teach me, coach me, manual mode, guided pair, Odin mode, or a post-MVP cleanup lesson. Stays read-only until an explicit Pair or Delegate contract. Does not emit the repo-map, does not write the plan, and does not ship the feature. Hands a vibe-coded cleanup to guided-refactoring when the human wants the agent to apply it. Works in Kiro, Grok, OpenCode, Zed, and Codex.
+description: Learning coach only. Use for teach me, coach me, manual mode, guided pair, Odin mode, or a post-MVP cleanup lesson. Stays read-only until an explicit Pair or Delegate contract. Does not emit the repo-map, does not write the plan, and does not ship the feature. Hands a vibe-coded cleanup to guided-refactoring when the human wants the agent to apply it. Works in Kiro, Grok, OpenCode, Zed, Codex, and DeepSeek Harness (dsh).
 ---
 
 # Guided Buddy
@@ -252,6 +252,7 @@ Do not chain automatically. Stop after this apprenticeship unless the human requ
 - OpenCode: select the `guided-buddy` primary. Edit stays ask. Pair and Delegate still need an explicit yes in the task.
 - Zed: Guided Buddy (read-only) is Recall and Coach. Pair and Delegate need the built-in Write profile, then `/guided-buddy`. The profile snippet is `agents/zed/profiles.snippet.jsonc`. A read-only profile cannot apply a cleanup.
 - Codex: install to `~/.agents/skills/` (or `.agents/skills/`). Invoke with `$guided-buddy` or `/skills`. Stay read-only until an explicit Pair or Delegate contract; sandbox writes still need that yes.
+- DeepSeek Harness (dsh): install to `~/.agents/skills/` (shared with Zed/Codex; do not also copy into `~/.dsh/skills`) or `.agents/skills/` / `.dsh/skills/`. Invoke with `/guided-buddy` or the `skill` tool. Stay read-only until an explicit Pair or Delegate contract; sandbox writes still need that yes. Global routing: `~/.dsh/AGENTS.md`.
 
 ## Design rationale
 

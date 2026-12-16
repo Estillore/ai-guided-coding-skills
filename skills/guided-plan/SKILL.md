@@ -1,6 +1,6 @@
 ---
 name: guided-plan
-description: Write a short or full testable plan and stop. Use for plan, architecture, phased plan, or decide the structure first. Emits Plan IR and runs validate-plan when the host can write and run a shell. Does not implement and does not auto-chain. Works in Kiro, Grok, OpenCode, Zed, and Codex.
+description: Write a short or full testable plan and stop. Use for plan, architecture, phased plan, or decide the structure first. Emits Plan IR and runs validate-plan when the host can write and run a shell. Does not implement and does not auto-chain. Works in Kiro, Grok, OpenCode, Zed, Codex, and DeepSeek Harness (dsh).
 ---
 
 # Guided Plan
@@ -138,6 +138,11 @@ Works natively with the Zed Agent. Install to `~/.agents/skills/` (global) or `.
 ## Codex support
 
 Works with OpenAI Codex (CLI, IDE extension, cloud agent) via the Agent Skills standard. Install to `~/.agents/skills/` (global; same root Zed uses) or `.agents/skills/` (project). Invoke with `$guided-plan` or `/skills`. Codex can write files and run a shell under its sandbox (default `workspace-write` with `approval_policy = on-request` in `~/.codex/config.toml`), so write `docs/plans/current.json` and run validate-plan until it prints `PLAN IR: PASS`. Global routing installs to `~/.codex/AGENTS.md`; project memory stays in the repo `AGENTS.md`.
+
+
+## DeepSeek Harness (dsh) support
+
+Works with DeepSeek Harness (`dsh`) via the Agent Skills standard. Install to `~/.agents/skills/` (global; shared with Zed/Codex) or `.agents/skills/` / `.dsh/skills/` (project). Invoke with `/guided-plan` or the `skill` tool. Under default `workspace-write` (+ approval `ask`), write `docs/plans/current.json` and run validate-plan until it prints `PLAN IR: PASS`. Global routing installs to `~/.dsh/AGENTS.md`; project memory stays in the repo `AGENTS.md`.
 
 ## Documentation is Truth (highest priority for every recommendation)
 
