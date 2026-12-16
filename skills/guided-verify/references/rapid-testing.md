@@ -50,7 +50,18 @@ Checks per route: GET routes answer without 5xx or 404; routes marked `auth` red
 
 ## Layer 2: browser crawl, click-through, forms (Playwright)
 
-Uses the Python Playwright package with headless Chromium (or installed Chrome). Install once: `pip install playwright && playwright install chromium`. If Playwright is missing, Layer 2 and 3 report SKIP with the reason, never PASS. Playwright MCP is optional for manual exploration; the receipt comes from the shell command so OpenCode, Kiro, Grok, and Zed behave the same.
+Uses the Python Playwright package with headless Chromium (or installed Chrome). Install once: `pip install playwright && playwright install chromium`. If Playwright is missing, Layer 2 and 3 report SKIP with the reason, never PASS. Playwright MCP is optional for manual exploration; the receipt comes from the shell command so OpenCode, Kiro, Grok, Zed, and Codex behave the same.
+
+### Codex sandbox notes
+
+Rapid testing needs a writable shell under Codex (default `sandbox_mode = "workspace-write"`, `approval_policy = "on-request"` in `~/.codex/config.toml`). Layer 1 talks to the local app over HTTP; Layers 2–3 need the browser plus that same loopback. Workspace-write keeps outbound network off unless you enable it:
+
+```toml
+[sandbox_workspace_write]
+network_access = true
+```
+
+Without that (or an equivalent permission-profile network grant that allows `localhost` / `127.0.0.1`), localhost and staging probes fail — report SKIP with the host limit, never PASS. The one-time `pip install playwright && playwright install chromium` usually needs network and may prompt for approval; if install is refused or Playwright stays missing, Layers 2–3 stay SKIP. Optional Playwright MCP (`mcp/codex-config.toml`, disabled by default) is for manual exploration only; the evidence line still comes from `guided_run.py rapid`.
 
 - **Crawl**: start at `/`, follow same-origin links, add GET pages from the route list. Records document 4xx/5xx, failed same-origin requests, console errors, and uncaught page errors. Screenshot on each error.
 - **Click-through**: every visible button, `role=button`, tab, and `summary` is clicked; destructive labels are skipped and listed. New console or page errors after a click fail that click.

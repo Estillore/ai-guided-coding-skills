@@ -57,7 +57,7 @@ Decide before answering:
 
 **Stay thin** for a one-line syntax question. Answer it. Do not edit.
 
-**Implement here** when the request is real implementation work. On OpenCode, stay on the `guided-coding` primary. Ask `guided-test-design` for the RED case, then write the test and run it yourself. There is no `guided` orchestrator on OpenCode or Zed.
+**Implement here** when the request is real implementation work. On OpenCode, stay on the `guided-coding` primary. Ask `guided-test-design` for the RED case, then write the test and run it yourself. There is no `guided` orchestrator on OpenCode, Zed, or Codex (Codex runs the skill contract directly under its sandbox).
 
 ## Connected workflow & hand-offs
 

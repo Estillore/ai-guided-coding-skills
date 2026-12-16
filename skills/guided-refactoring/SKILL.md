@@ -71,7 +71,7 @@ guided-docs → guided-plan → guided-refactoring → guided-verify
 
 Before Adaptability or diagnosis, check for project memory:
 
-- Preferred: `.grok/project-memory.md` or `.kiro/project-memory.md` (Kiro) or `AGENTS.md` (OpenCode)
+- Preferred: `AGENTS.md` (OpenCode, Zed, Codex) or `.grok/project-memory.md` / `.kiro/project-memory.md` (read fallbacks)
 - Fallbacks: `docs/project-notes/key_facts.md`, `CLAUDE.md`
 
 **If present** → load it first and treat it as known ground truth.

@@ -51,7 +51,7 @@ Follow `docs/family-contract.md`. This skill is done only when all of these hold
 
 When learning existing project code (not just a library):
 
-- First check `.grok/project-memory.md` or `.kiro/project-memory.md` (or `AGENTS.md` / `CLAUDE.md` / `docs/project-notes/`).
+- First check `AGENTS.md` (OpenCode, Zed, Codex), then read-only fallbacks `.grok/project-memory.md`, `.kiro/project-memory.md`, `CLAUDE.md`, `docs/project-notes/`.
 - If present, load it and use it as the starting point for the mental model.
 - After extracting new high-value facts about architecture, conventions, or gotchas, follow the memory contract so later sessions start smarter. Replace the `## Guided` section of `AGENTS.md`. Create `docs/guided-memory.md` only when `AGENTS.md` is absent. Overwrite `docs/plans/current.json`. Do not write `docs/plans/<slug>.json`. Do not append a project-memory section to `AGENTS.md`.
 
@@ -179,8 +179,8 @@ Activate when the human needs to understand *this* codebase (“explain this fol
 - A concept or pattern in the current project → Project mode (or mixed)
 
 ### 2. Load memory + map (Project mode)
-- Read `.grok/project-memory.md` or `.kiro/project-memory.md` if it exists.
-- Also notice Kiro files (`.kiro/`, steering, specs) when present.
+- Read `AGENTS.md` first when present. Fallbacks for reading only: `.grok/project-memory.md`, `.kiro/project-memory.md`, `CLAUDE.md`.
+- Also notice host files (`.kiro/`, `.codex/`, steering, specs) when present.
 - Identify entry points, domain/layer boundaries, and dependency direction that matter for the current question.
 - Keep the mapping short.
 
@@ -200,7 +200,7 @@ Activate when the human needs to understand *this* codebase (“explain this fol
 ### 6. Link to next step + update memory
 - Briefly say how this knowledge should guide the next coding or planning step.
 - Suggest switching to `guided-plan`, `guided-coding`, or `guided-refactoring` when ready.
-- If new high-value project facts were discovered, update `.grok/project-memory.md` (or the Kiro equivalent).
+- If new high-value project facts were discovered, replace the `## Guided` section of `AGENTS.md` (create `docs/guided-memory.md` only when `AGENTS.md` is absent).
 
 ## Style
 

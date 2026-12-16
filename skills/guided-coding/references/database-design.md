@@ -15,6 +15,9 @@ It reads Laravel migrations, .sql schema/dump files, and Prisma schemas, and
 reports *possible* findings with a suggested refactor that links back here.
 With GUIDED_DB_AUDIT_DSN set (sqlite:/// or mysql://) it also reads the live
 schema read-only. It never writes, and a live check that did not run is SKIP.
+On Codex, file-only audits need shell under `workspace-write`; a live DSN
+check also needs network (`sandbox_workspace_write.network_access = true` or
+equivalent). Blocked network or missing DSN is SKIP, never PASS.
 
 ## Design step before migrations
 

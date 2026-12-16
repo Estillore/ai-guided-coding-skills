@@ -21,3 +21,11 @@ enabled = false
 command = "php"
 args = ["<LARAVEL_PROJECT>/artisan", "boost:mcp"]
 enabled = false
+
+# Optional Playwright MCP for manual browser exploration (Node 20+).
+# Receipts still come from `guided_run.py rapid`, not this server.
+# Official Codex shape: https://playwright.dev/mcp/clients/other-clients
+[mcp_servers.playwright]
+command = "npx"
+args = ["@playwright/mcp@latest"]
+enabled = false

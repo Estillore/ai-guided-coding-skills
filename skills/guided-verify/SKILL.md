@@ -71,7 +71,7 @@ Works natively with the Zed Agent. Install to `~/.agents/skills/` (global) or `.
 
 ## Codex support
 
-Works with OpenAI Codex (CLI, IDE extension, cloud agent). Install to `~/.agents/skills/` (global) or `.agents/skills/` (project). Invoke with `$guided-verify` or `/skills`. Codex can run the planned checks inside the sandbox; prefer `workspace-write` so auto-fixes can land. Follow the memory contract in Project Memory.
+Works with OpenAI Codex (CLI, IDE extension, cloud agent). Install to `~/.agents/skills/` (global) or `.agents/skills/` (project). Invoke with `$guided-verify` or `/skills`. Codex can run the planned checks inside the sandbox; prefer `workspace-write` so auto-fixes can land. For the rapid lane, also set `[sandbox_workspace_write] network_access = true` (or an equivalent localhost allow) so endpoint sweeps and Playwright can reach the running app; missing Playwright still reports SKIP, never PASS. Follow the memory contract in Project Memory. See `references/rapid-testing.md`.
 
 ## Core Rules
 
