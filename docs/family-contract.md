@@ -7,15 +7,16 @@ Shared rules for every guided skill. A skill is not done until this contract hol
 Load one skill. If two could match, use this order and stop:
 
 1. Teach, coach, pair, manual mode, Odin mode → `guided-buddy`
-2. Map a library or codebase, mental model, repo-map → `guided-docs`
-3. Design, layout, visual direction, landing page, dashboard look → `guided-frontend`
-4. Plan, architecture, decide structure, phases → `guided-plan`
-5. Explicit test-first or coverage goal → `guided-tdd`
-6. Implement, fix a bug, ship a change → `guided-coding`
-7. Clean structure without new behavior → `guided-refactoring`
-8. Review findings, security review → `guided-review`
-9. Run checks, are we done, evidence → `guided-verify`
-10. Infra or growth roadmap → `guided-infra`
+2. Release the beast, `/release-the-beast`, session-wide full orchestration → `guided-release-the-beast`
+3. Map a library or codebase, mental model, repo-map → `guided-docs`
+4. Design, layout, visual direction, landing page, dashboard look → `guided-frontend`
+5. Plan, architecture, decide structure, phases → `guided-plan`
+6. Explicit test-first or coverage goal → `guided-tdd`
+7. Implement, fix a bug, ship a change → `guided-coding`
+8. Clean structure without new behavior → `guided-refactoring`
+9. Review findings, security review → `guided-review`
+10. Run checks, are we done, evidence → `guided-verify`
+11. Infra or growth roadmap → `guided-infra`
 
 `agents/guided-planner.json` and `agents/guided-reviewer.json` are agents, not skills.
 
@@ -26,6 +27,10 @@ Optional external design packs may still be installed in the app repo. `guided-f
 ## Stop
 
 Do not auto-chain. Recommend the next skill in one line, then stop.
+
+### Session orchestrator exception
+
+`guided-release-the-beast` is the session-wide exception. It owns every guided skill. While active it runs intake detection, then chains phases end to end (docs/map → plan → frontend when UI → coding or tdd → refactoring → review → verify including rapid testing, plus infra repo fixes when signaled) and does not stop between phases. Its exit condition is rapid testing `RAPID: PASS` with a receipt (or an explicit real-artifact substitute stated up front). `FAIL` and `SKIP` are not done. Live Railway/deploy/cost actions pause for approval. Phase skills invoked alone keep the no-auto-chain rule above. Teaching always yields to `guided-buddy`.
 
 ## Blast radius
 
@@ -44,6 +49,9 @@ SKIP is allowed only when the host cannot run the command. Say which host limit 
 - Sequence verifiable units — verify each small change before the next.
 - Prefer real-artifact or harness evidence when available.
 - Validate at system boundaries; keep internal logic pure.
+- Attack a shared failed premise before a third variant fix (session orchestrator).
+- Subtract dead weight before adding layers; test behavior, not implementation.
+- Encode repeated lessons as lint, test, or harness structure.
 
 When both a unit test and a harness or real-artifact check exist, prefer the latter in the evidence line.
 

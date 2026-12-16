@@ -15,6 +15,18 @@ AI edits your repo directly, runs checks, and auto-fixes (max 3 loops) — fully
 
 Use `guided-buddy` when you want to learn rather than delegate the whole task. It starts in Recall or Coach, makes the learning path visible, and permits AI edits only after an explicit Pair or Delegate contract. After MVP, it coaches one vibe-coded case (vanilla PHP included) and names `guided-refactoring` when you want the agent to apply the cleanup. It never auto-chains to the automation loop.
 
+## Release the beast: session orchestrator
+
+Use `guided-release-the-beast` (or say "release the beast" / `/release-the-beast`) when you want the family driven end to end without stopping between phases. It owns the exit condition: rapid testing must `RAPID: PASS` with a receipt. On failure it loops fix → refactor → review → verify → rapid until pass. `SKIP` is not a pass. Teaching still hands off to `guided-buddy`. Phase skills invoked alone keep the no-auto-chain rule.
+
+| Host | Turn on |
+|------|---------|
+| OpenCode | Select primary `guided-release-the-beast` |
+| Kiro / Grok | `/guided-release-the-beast` or the phrase |
+| Zed | Write profile + `/guided-release-the-beast` |
+| Codex | `$guided-release-the-beast` |
+| DeepSeek Harness (dsh) | `/guided-release-the-beast` |
+
 ---
 
 ## Supported tools
@@ -31,14 +43,15 @@ Use `guided-buddy` when you want to learn rather than delegate the whole task. I
 Skills use the open **Agent Skills** format (`SKILL.md`), so the same folders work across these tools.
 
 > **Kiro extras:** `agents/*.json` (orchestrator + planner/builder/reviewer) and `steering/ponytail.md`  
-> **OpenCode extras:** `agents/opencode/*.md` — 6 primary agents plus 3 read-only specialist subagents, per-phase permissions, a shared read-only shell allowlist for planner + architect, and no primary-agent auto-chaining  
+> **OpenCode extras:** `agents/opencode/*.md` — 7 primary agents (6 phase + `guided-release-the-beast`) plus 3 read-only specialist subagents, per-phase permissions, a shared read-only shell allowlist for planner + architect, and no primary-agent auto-chaining except the Release the beast session orchestrator  
+
 > **Codex extras:** `agents/codex/AGENTS.md` → `~/.codex/AGENTS.md` (or `AGENTS.guided.md` when one already exists). Skills stay in `~/.agents/skills` per current Codex docs; `~/.codex/skills` is legacy only.  
 > **dsh extras:** `agents/dsh/AGENTS.md` → `~/.dsh/AGENTS.md` (or `AGENTS.guided.md` when one already exists). Skills stay in `~/.agents/skills` (dsh user-agents root, rank 500); do not also install under `~/.dsh/skills` when that shared root already holds them.  
 > Grok, Zed, Codex, and dsh load coaching rules from each skill’s `SKILL.md`.
 
 ### OpenCode agent runtime
 
-The five guided automation modes are **Primary-agent orchestrators**, not repeated skill wrappers. Their compact agent prompts own the normal phase loop; matching skills provide **optional, on-demand skill guidance** only when an advanced mode needs more detail. `guided-buddy` remains a deliberate single-agent coaching mode.
+The guided automation modes are **Primary-agent orchestrators**, not repeated skill wrappers. Their compact agent prompts own the normal phase loop; matching skills provide **optional, on-demand skill guidance** only when an advanced mode needs more detail. `guided-buddy` remains a deliberate single-agent coaching mode. `guided-release-the-beast` is the session orchestrator that chains phases until rapid testing passes.
 
 Complex work can use three **read-only specialist subagents**: `guided-architect`, `guided-test-design`, and `guided-reviewer`. OpenCode built-in `explore` handles broad repository discovery. Specialists cannot edit or recurse; the primary remains the only writer and owns final verification.
 
@@ -52,15 +65,15 @@ After reinstalling agent files, **Quit and restart OpenCode**. Running sessions 
 
 ## Host phase contract
 
-One behavior per phase. A phase skill does not auto-chain into the next skill. It finishes its own work, names the next phase, and stops. The Kiro `guided` orchestrator is the only runtime that still runs the loop for you.
+One behavior per phase. A phase skill does not auto-chain into the next skill. It finishes its own work, names the next phase, and stops. Exceptions that run the loop for you: the Kiro `guided` orchestrator, and `guided-release-the-beast` (session mode on every host) until rapid testing passes.
 
 | Host | How to start a phase | What that phase may do |
 |------|----------------------|------------------------|
-| OpenCode | Select the matching primary (`guided-plan`, `guided-coding`, `guided-refactoring`, `guided-review`, `guided-verify`, `guided-buddy`) before the slash skill | The primary's permissions apply. A slash skill inside Build does not. |
-| Zed | Paste **Guided Plan** or **Guided Buddy** for read-only work. Use the Write profile for every other phase | Guided Plan delivers the plan in chat and does not run `validate-plan`. |
+| OpenCode | Select the matching primary (`guided-plan`, `guided-coding`, `guided-refactoring`, `guided-review`, `guided-verify`, `guided-buddy`, `guided-release-the-beast`) before the slash skill | The primary's permissions apply. A slash skill inside Build does not. |
+| Zed | Paste **Guided Plan** or **Guided Buddy** for read-only work. Use the Write profile for every other phase and for Release the beast | Guided Plan delivers the plan in chat and does not run `validate-plan`. |
 | Codex | `$guided-plan` / `/skills`, or let Codex select by skill name | Writes and runs a shell under the active sandbox (default `workspace-write`). Runs `validate-plan` when that sandbox allows it. |
 | DeepSeek Harness (dsh) | `/guided-plan` or the `skill` tool, or let dsh select by skill name | Writes and runs a shell under the active permission preset (default `workspace-write` + `ask`). Runs `validate-plan` when that preset allows it. |
-| Kiro / Grok | Invoke the skill | The skill writes and runs its own phase, then stops. |
+| Kiro / Grok | Invoke the skill | The skill writes and runs its own phase, then stops (unless Release the beast is active). |
 
 `guided-test-design` is the read-only OpenCode specialist. It designs the failing test. The `guided-tdd` skill, and the `guided-coding` primary, write that test and run it.
 
@@ -244,12 +257,15 @@ guided-docs → guided-plan → guided-coding → guided-refactoring → guided-
 
 Recommend `guided-refactoring` after coding. It does not auto-chain. Review and verify run only when you invoke them.
 
+For a session that chains the loop until rapid testing passes, use `guided-release-the-beast` (docs/map → plan → frontend when UI → coding|tdd → refactoring → review → verify including rapid).
+
 When the change touches infrastructure (or growth signals cross), `guided-verify` appends a growth watch and points to `guided-infra`, which turns signals into a staged Now/Next/Later roadmap (Docker reliability, Cloudflare edge, data scale, architecture rungs).
 
 | When… | Use |
 |-------|-----|
 | Learning a library or codebase | `guided-docs` |
 | Post-MVP cleanup lesson, one case, human types | `guided-buddy` |
+| Full session until rapid PASS | `guided-release-the-beast` |
 | Need a plan before code | `guided-plan` |
 | Implementing a feature / bug fix | `guided-coding` |
 | Keep structure clean (always-on in loop) | `guided-refactoring` |
@@ -309,7 +325,8 @@ python ~/.guided/scripts/guided_run.py verify --repo . --plan plan.json
 - **Codex host** — `./install.sh codex` / `.\install.ps1 -Target codex` installs skills to `~/.agents/skills` and guided routing to `~/.codex/AGENTS.md` (per current Codex docs; legacy `~/.codex/skills` is not the install target)
 - **DeepSeek Harness (dsh) host** — `./install.sh dsh` / `.\install.ps1 -Target dsh` installs skills to `~/.agents/skills` (shared; avoids a duplicate under `~/.dsh/skills`) and guided routing to `~/.dsh/AGENTS.md`
 - **Zed agent profiles** — `agents/zed/profiles.snippet.jsonc` ships read-only `Guided Plan` and `Guided Buddy` profiles (Zed removed custom modes; profiles are tool sets, skills carry the contract)
-- **Native OpenCode agent orchestration** — `agents/opencode/` ships 6 primary phase agents plus 3 read-only specialists. Primaries delegate bounded discovery, test design, architecture, or review work while keeping one-writer ownership, phase permissions, and no primary-agent auto-chaining
+- **Release the beast** — session orchestrator skill (+ OpenCode primary) that chains the family until rapid testing PASSes; phase skills alone still do not auto-chain
+- **Native OpenCode agent orchestration** — `agents/opencode/` ships 7 primary agents (6 phase + Release the beast) plus 3 read-only specialists. Primaries delegate bounded discovery, test design, architecture, or review work while keeping one-writer ownership and phase permissions (Release the beast is the chaining exception)
 - **OpenCode + Zed + Codex + dsh skill text** — guided skills include host sections for OpenCode, Zed, Codex, and DeepSeek Harness (install paths, invoke syntax, sandbox/write capability)
 - **DeepSeek Harness as a framework** — still folded into the workflow skills when *building* agents/plugins with dsh/Cordis (no separate skill). That is distinct from dsh as a *host* that loads guided skills. Harness explores and verifies; the guided skill stays the ownership layer and is never the final source of truth
 - **Large Codebase Mode** — map the relevant slice only and default blast radius to 1–3 files
@@ -328,6 +345,7 @@ python ~/.guided/scripts/guided_run.py verify --repo . --plan plan.json
 |-------|------|
 | `guided-docs` | Mental model and key things to remember |
 | `guided-buddy` | AI-assisted apprenticeship with bounded Pair/Delegate edits |
+| `guided-release-the-beast` | Session orchestrator until rapid testing PASSes |
 | `guided-frontend` | Design decision before UI implementation |
 | `guided-plan` | Short or full testable plan |
 | `guided-coding` | Implementation + strong TDD |

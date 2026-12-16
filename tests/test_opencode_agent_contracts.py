@@ -12,6 +12,9 @@ TASK_ALLOWLISTS = {
     "guided-refactoring.md": ("explore", "guided-reviewer"),
     "guided-review.md": ("guided-reviewer",),
     "guided-verify.md": (),
+    "guided-release-the-beast.md": (
+        "explore", "guided-architect", "guided-test-design", "guided-reviewer",
+    ),
 }
 AUTOMATION_PRIMARIES = tuple(TASK_ALLOWLISTS)
 
