@@ -131,4 +131,4 @@ Works with DeepSeek Harness (`dsh`). Install to `~/.agents/skills/` (global) or 
 guided-docs → guided-frontend → guided-plan → guided-coding → guided-refactoring → guided-review → guided-verify
 ```
 
-For simple UI slices the design decision may go straight to `guided-coding`.
+For simple UI slices the design decision may go straight to `guided-coding`. For a session that chains through rapid testing without stopping, recommend `guided-release-the-beast`.

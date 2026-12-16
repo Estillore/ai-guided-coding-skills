@@ -70,6 +70,7 @@ This skill is the implementation core of the guided family. Actively recommend t
 | “The surrounding code is messy / vibe-coded” | → `guided-refactoring` |
 | “Implementation looks done — is it solid?” | → `guided-review` |
 | “Are the tests and checks green?” | → `guided-verify` |
+| “Run the whole family until rapid testing passes” | → `guided-release-the-beast` |
 | Building or strengthening an agent / multi-step tool use | Surface Harness Power Mode (passive) inside this skill |
 
 **Default happy path (automation loop)**

@@ -226,6 +226,7 @@ This skill is the entry point of a complete guided workflow. After the mental mo
 | “The existing code is messy / vibe-coded” | → `guided-refactoring` |
 | “Is this solid? What should I strengthen?” | → `guided-review` |
 | “Are we done? Show me the checks” | → `guided-verify` |
+| “Run the whole family until rapid testing passes” | → `guided-release-the-beast` |
 
 **Default happy path (automation loop)**
 ```

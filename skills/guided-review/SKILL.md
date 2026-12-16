@@ -39,6 +39,7 @@ This skill is the quality and security gate of the guided family. Actively recom
 | “Fixes are typed — confirm everything works” | → `guided-verify` |
 | “Need a short plan before fixing large issues” | → `guided-plan` |
 | “Infra is growing — scaling/reliability roadmap” | → `guided-infra` |
+| “Keep going until rapid testing passes” | → `guided-release-the-beast` |
 
 **Typical path after implementation (automation loop)**
 ```

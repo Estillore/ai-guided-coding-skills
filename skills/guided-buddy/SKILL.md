@@ -238,6 +238,7 @@ Climb one rung at a time:
 | Human situation | Recommend |
 |---|---|
 | "Take over / just implement the whole thing" | `guided-coding` |
+| "Run everything until rapid testing passes" | `guided-release-the-beast` |
 | "Apply this cleanup / no new behavior" | `guided-refactoring` |
 | "Explain this library or codebase area first" | `guided-docs` |
 | "Plan a complex change first" | `guided-plan` |

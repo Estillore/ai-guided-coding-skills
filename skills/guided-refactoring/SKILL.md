@@ -50,6 +50,7 @@ This skill is the structural cleanup step of the guided family. Actively recomme
 | “Structure is clean, now implement the new feature” | → `guided-coding` |
 | “Refactor done — is the code solid?” | → `guided-review` |
 | “Confirm nothing broke” | → `guided-verify` |
+| “Run the whole family until rapid testing passes” | → `guided-release-the-beast` |
 
 **Automation loop position (always-on quality step)**
 ```

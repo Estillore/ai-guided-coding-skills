@@ -237,6 +237,12 @@ class ReleaseTheBeastContractTest(unittest.TestCase):
         self.assertIn("DETECT", scenarios)
         self.assertIn("Railway", scenarios)
 
+    def test_sibling_skills_hand_off_to_beast(self):
+        for name in FAMILY_SKILLS:
+            text = read("skills/%s/SKILL.md" % name)
+            with self.subTest(skill=name):
+                self.assertIn("guided-release-the-beast", text)
+
 
 if __name__ == "__main__":
     unittest.main()
