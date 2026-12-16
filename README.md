@@ -2,7 +2,7 @@
 
 Automation skills that ship quality code end-to-end.
 
-Works with **Kiro**, **Grok**, **OpenCode**, **Zed**, and **OpenAI Codex** on **Windows** and **macOS** (Linux too).
+Works with **Kiro**, **Grok**, **OpenCode**, **Zed**, **OpenAI Codex**, and **DeepSeek Harness (dsh)** on **Windows** and **macOS** (Linux too).
 
 | AI does | You get |
 |---------|---------|
@@ -26,13 +26,15 @@ Use `guided-buddy` when you want to learn rather than delegate the whole task. I
 | **OpenCode** | Skills + primary agents + read-only specialists | `~/.config/opencode/skills` |
 | **Zed** | Skills (Agent Skills standard) | `~/.agents/skills` |
 | **Codex** | Skills + global `AGENTS.md` routing | `~/.agents/skills` (shared with Zed) |
+| **DeepSeek Harness (dsh)** | Skills + global `AGENTS.md` routing | `~/.agents/skills` (shared with Zed/Codex) |
 
 Skills use the open **Agent Skills** format (`SKILL.md`), so the same folders work across these tools.
 
 > **Kiro extras:** `agents/*.json` (orchestrator + planner/builder/reviewer) and `steering/ponytail.md`  
 > **OpenCode extras:** `agents/opencode/*.md` — 6 primary agents plus 3 read-only specialist subagents, per-phase permissions, a shared read-only shell allowlist for planner + architect, and no primary-agent auto-chaining  
 > **Codex extras:** `agents/codex/AGENTS.md` → `~/.codex/AGENTS.md` (or `AGENTS.guided.md` when one already exists). Skills stay in `~/.agents/skills` per current Codex docs; `~/.codex/skills` is legacy only.  
-> Grok, Zed, and Codex load coaching rules from each skill’s `SKILL.md`.
+> **dsh extras:** `agents/dsh/AGENTS.md` → `~/.dsh/AGENTS.md` (or `AGENTS.guided.md` when one already exists). Skills stay in `~/.agents/skills` (dsh user-agents root, rank 500); do not also install under `~/.dsh/skills` when that shared root already holds them.  
+> Grok, Zed, Codex, and dsh load coaching rules from each skill’s `SKILL.md`.
 
 ### OpenCode agent runtime
 
@@ -57,11 +59,12 @@ One behavior per phase. A phase skill does not auto-chain into the next skill. I
 | OpenCode | Select the matching primary (`guided-plan`, `guided-coding`, `guided-refactoring`, `guided-review`, `guided-verify`, `guided-buddy`) before the slash skill | The primary's permissions apply. A slash skill inside Build does not. |
 | Zed | Paste **Guided Plan** or **Guided Buddy** for read-only work. Use the Write profile for every other phase | Guided Plan delivers the plan in chat and does not run `validate-plan`. |
 | Codex | `$guided-plan` / `/skills`, or let Codex select by skill name | Writes and runs a shell under the active sandbox (default `workspace-write`). Runs `validate-plan` when that sandbox allows it. |
+| DeepSeek Harness (dsh) | `/guided-plan` or the `skill` tool, or let dsh select by skill name | Writes and runs a shell under the active permission preset (default `workspace-write` + `ask`). Runs `validate-plan` when that preset allows it. |
 | Kiro / Grok | Invoke the skill | The skill writes and runs its own phase, then stops. |
 
 `guided-test-design` is the read-only OpenCode specialist. It designs the failing test. The `guided-tdd` skill, and the `guided-coding` primary, write that test and run it.
 
-OpenCode loads skills from both `~/.config/opencode/skills` and `~/.agents/skills`. Installing OpenCode, Zed, and Codex share `~/.agents/skills` for the Agent Skills root. Restart OpenCode after an agent install so the new files replace a retired `guided-tdd` agent. Restart Codex if a newly installed skill does not appear.
+OpenCode loads skills from both `~/.config/opencode/skills` and `~/.agents/skills`. Installing OpenCode, Zed, Codex, and dsh share `~/.agents/skills` for the Agent Skills / dsh user-agents root. Restart OpenCode after an agent install so the new files replace a retired `guided-tdd` agent. Restart Codex or dsh if a newly installed skill does not appear.
 
 ## Optional LSP retrieval
 
@@ -129,7 +132,7 @@ cd ai-guided-coding-skills
 
 ### 2. Install (one command)
 
-Default installs **all five hosts**: Kiro, Grok, OpenCode, Zed, and Codex (Zed and Codex share `~/.agents/skills`).
+Default installs **all six hosts**: Kiro, Grok, OpenCode, Zed, Codex, and DeepSeek Harness (dsh) (Zed, Codex, and dsh share `~/.agents/skills`).
 
 #### Windows (PowerShell)
 
@@ -143,6 +146,7 @@ Default installs **all five hosts**: Kiro, Grok, OpenCode, Zed, and Codex (Zed a
 .\install.ps1 -Target opencode
 .\install.ps1 -Target zed
 .\install.ps1 -Target codex
+.\install.ps1 -Target dsh
 
 # Kiro + Grok only:
 .\install.ps1 -Target both
@@ -169,6 +173,7 @@ chmod +x install.sh
 ./install.sh opencode
 ./install.sh zed
 ./install.sh codex
+./install.sh dsh
 
 # Kiro + Grok only:
 ./install.sh both
@@ -300,12 +305,13 @@ python ~/.guided/scripts/guided_run.py verify --repo . --plan plan.json
 
 ## What’s new (vNext)
 
-- **Install drift gate** — `guided_run.py sync --check` diffs `skills/` against the four skill roots (Kiro, Grok, OpenCode, Zed/Codex shared `~/.agents/skills`) and exits `1` on drift; both installers run it automatically
+- **Install drift gate** — `guided_run.py sync --check` diffs `skills/` against the four skill roots (Kiro, Grok, OpenCode, Zed/Codex/dsh shared `~/.agents/skills`) and exits `1` on drift; both installers run it automatically
 - **Codex host** — `./install.sh codex` / `.\install.ps1 -Target codex` installs skills to `~/.agents/skills` and guided routing to `~/.codex/AGENTS.md` (per current Codex docs; legacy `~/.codex/skills` is not the install target)
+- **DeepSeek Harness (dsh) host** — `./install.sh dsh` / `.\install.ps1 -Target dsh` installs skills to `~/.agents/skills` (shared; avoids a duplicate under `~/.dsh/skills`) and guided routing to `~/.dsh/AGENTS.md`
 - **Zed agent profiles** — `agents/zed/profiles.snippet.jsonc` ships read-only `Guided Plan` and `Guided Buddy` profiles (Zed removed custom modes; profiles are tool sets, skills carry the contract)
 - **Native OpenCode agent orchestration** — `agents/opencode/` ships 6 primary phase agents plus 3 read-only specialists. Primaries delegate bounded discovery, test design, architecture, or review work while keeping one-writer ownership, phase permissions, and no primary-agent auto-chaining
-- **OpenCode + Zed + Codex skill text** — guided skills include host sections for OpenCode, Zed, and Codex (install paths, invoke syntax, sandbox/write capability)
-- **DeepSeek Harness as the Heart** — folded into the workflow skills (no separate skill). Harness explores and verifies; the guided skill stays the ownership layer and is never the final source of truth
+- **OpenCode + Zed + Codex + dsh skill text** — guided skills include host sections for OpenCode, Zed, Codex, and DeepSeek Harness (install paths, invoke syntax, sandbox/write capability)
+- **DeepSeek Harness as a framework** — still folded into the workflow skills when *building* agents/plugins with dsh/Cordis (no separate skill). That is distinct from dsh as a *host* that loads guided skills. Harness explores and verifies; the guided skill stays the ownership layer and is never the final source of truth
 - **Large Codebase Mode** — map the relevant slice only and default blast radius to 1–3 files
 - **Guided ownership modes** — normal guided skills keep the human as production author; `guided-buddy` adds explicit bounded Pair/Delegate edits after a contract
 - **Human Design Support** — AI implements *your* design, not a different architecture
@@ -353,14 +359,17 @@ Shared rules and the evidence line live in `docs/family-contract.md`. Each skill
 | **Zed** profiles (paste-in) | `%APPDATA%\Zed\settings.json` | `~/.config/zed/settings.json` |
 | **Codex** skills | `%USERPROFILE%\.agents\skills` | `~/.agents/skills` |
 | **Codex** global routing | `%USERPROFILE%\.codex\AGENTS.md` | `~/.codex/AGENTS.md` |
+| **dsh** skills | `%USERPROFILE%\.agents\skills` | `~/.agents/skills` |
+| **dsh** global routing | `%USERPROFILE%\.dsh\AGENTS.md` | `~/.dsh/AGENTS.md` |
 
-These folders do not conflict — you can install every tool on the same machine. Zed and Codex share the Agent Skills root on purpose.
+These folders do not conflict — you can install every tool on the same machine. Zed, Codex, and dsh share the Agent Skills root on purpose (dsh also accepts `~/.dsh/skills`, but this installer does not write there to avoid duplicate loading).
 
 **Notes**
 
-- OpenCode also discovers skills in `~/.agents/skills` (same path Zed and Codex use). Installing with `-Target all` / `./install.sh` covers the native OpenCode path plus the shared Agent Skills root.
-- Zed and Codex load skills from `~/.agents/skills` (global) or `.agents/skills` (project). Codex docs still accept legacy `~/.codex/skills`, but this installer uses the current `~/.agents/skills` location.
+- OpenCode also discovers skills in `~/.agents/skills` (same path Zed, Codex, and dsh use). Installing with `-Target all` / `./install.sh` covers the native OpenCode path plus the shared Agent Skills root.
+- Zed, Codex, and dsh load skills from `~/.agents/skills` (global) or `.agents/skills` (project). Codex docs still accept legacy `~/.codex/skills`, but this installer uses the current `~/.agents/skills` location. dsh project roots also include `.dsh/skills` (higher precedence than `.agents/skills`).
 - Codex sandbox defaults (`workspace-write`, `approval_policy = on-request` in `~/.codex/config.toml`) are enough for `validate-plan` and harness checks inside the workspace. Escalate only when a check needs network or paths outside the workspace.
+- dsh permission default (`workspace-write` + `ask` in `~/.dsh/settings.yaml`) is enough for the same checks. The dsh sandbox gates filesystem only, not network.
 - Zed removed custom modes; `agent.profiles` replaced them. A profile is a
   **tool set plus a default model** and carries no prompt, so it cannot hold
   a guided contract by itself — pair it with the slash command. See below.
@@ -548,6 +557,8 @@ git pull
 | Zed | `C:\Users\You\.agents\skills\guided-coding\SKILL.md` | `~/.agents/skills/guided-coding/SKILL.md` |
 | Codex | `C:\Users\You\.agents\skills\guided-coding\SKILL.md` (shared with Zed) | `~/.agents/skills/guided-coding/SKILL.md` |
 | Codex routing | `C:\Users\You\.codex\AGENTS.md` | `~/.codex/AGENTS.md` |
+| dsh | `C:\Users\You\.agents\skills\guided-coding\SKILL.md` (shared with Zed/Codex) | `~/.agents/skills/guided-coding/SKILL.md` |
+| dsh routing | `C:\Users\You\.dsh\AGENTS.md` | `~/.dsh/AGENTS.md` |
 
 In chat / agent panel, look for skills like `/guided-coding`, `$guided-coding` (Codex), or ask the agent to use `guided-coding`.
 
@@ -563,7 +574,8 @@ agents/guided*.json     ← Kiro agents: orchestrator + planner/builder/reviewer
 agents/opencode/*.md    ← OpenCode primary agents + read-only specialists
 agents/zed/             ← Zed profile snippet
 agents/codex/AGENTS.md  ← Codex global routing template
-mcp/                    ← disabled-by-default MCP snippets (incl. Codex + Playwright)
+agents/dsh/AGENTS.md    ← DeepSeek Harness global routing template
+mcp/                    ← disabled-by-default MCP snippets (incl. Codex, dsh + Playwright)
 steering/ponytail.md    ← Kiro always-on style
 scripts/                ← guided_run.py harness (+ rapid, mobile, db-audit, …)
 backup-old/             ← previous snapshot (reference only)
@@ -577,7 +589,7 @@ README.md
 1. **Documentation is Truth** — official library docs → project convention → canonical structure  
 2. **Ponytail ladder** — skip → reuse → stdlib → platform → existing dep → one-liner → absolute minimum  
 3. **Lazy ≠ negligent** — keep validation, security, error handling, accessibility  
-4. **Project memory** — prefer `AGENTS.md` (OpenCode, Zed, Codex); read fallbacks `.kiro/project-memory.md`, `.grok/project-memory.md`, or other project notes
+4. **Project memory** — prefer `AGENTS.md` (OpenCode, Zed, Codex, DeepSeek Harness); read fallbacks `.kiro/project-memory.md`, `.grok/project-memory.md`, or other project notes
 
 ---
 

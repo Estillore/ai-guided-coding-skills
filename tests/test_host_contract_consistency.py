@@ -240,14 +240,15 @@ class HostContractConsistencyTest(unittest.TestCase):
         )
 
 
-    def test_skill_frontmatter_is_zed_and_codex_loadable(self):
-        """Zed/Codex load a skill only when the closing --- is its own line.
+    def test_skill_frontmatter_is_zed_codex_and_dsh_loadable(self):
+        """Zed/Codex/dsh load a skill only when the closing --- is its own line.
 
         A fence glued to the description is not a closing delimiter, so the
         host reports that the skill failed to load. Descriptions must also
         stay inside the Agent Skills 1..1024 character gate (Codex follows
         that spec; older experimental Codex docs used a tighter 500-char
-        cap that no longer applies).
+        cap that no longer applies). dsh requires kebab-case name +
+        description frontmatter the same way.
         """
         for skill in (
             "guided-buddy",
@@ -276,19 +277,28 @@ class HostContractConsistencyTest(unittest.TestCase):
                 self.assertNotRegex(description, r":\s")
                 self.assertEqual(lines[3], "---")
                 self.assertIn("Codex", description)
+                self.assertIn("DeepSeek Harness", description)
+                self.assertIn("dsh", description)
 
-    def test_skills_document_codex_host_wiring(self):
+    def test_skills_document_codex_and_dsh_host_wiring(self):
         plan = read("skills/guided-plan/SKILL.md")
         self.assertIn("## Codex support", plan)
+        self.assertIn("## DeepSeek Harness (dsh) support", plan)
         self.assertIn("validate-plan", plan)
         self.assertIn("~/.agents/skills/", plan)
         self.assertIn("$guided-plan", plan)
+        self.assertIn("/guided-plan", plan)
         readme = read("README.md")
         self.assertIn("**Codex**", readme)
         self.assertIn("./install.sh codex", readme)
+        self.assertIn("./install.sh dsh", readme)
         agents = read("agents/codex/AGENTS.md")
         self.assertIn("$guided-coding", agents)
         self.assertIn("workspace-write", agents)
+        dsh = read("agents/dsh/AGENTS.md")
+        self.assertIn("/guided-coding", dsh)
+        self.assertIn("workspace-write", dsh)
+        self.assertIn("~/.agents/skills", dsh)
 
     def test_each_skill_has_exclusive_trigger_and_evals(self):
         exclusive = {

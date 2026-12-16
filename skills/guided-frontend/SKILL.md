@@ -1,6 +1,6 @@
 ---
 name: guided-frontend
-description: Design the UI surface before implementation. Use for design, layout, visual direction, landing page, dashboard, or "how should this look". Classifies the surface, picks a design direction (anti-slop, design-system aware, motion-aware), and outputs a short design decision. Does not implement. Hands off to guided-plan or guided-coding. Works in Kiro, Grok, OpenCode, Zed, and Codex.
+description: Design the UI surface before implementation. Use for design, layout, visual direction, landing page, dashboard, or "how should this look". Classifies the surface, picks a design direction (anti-slop, design-system aware, motion-aware), and outputs a short design decision. Does not implement. Hands off to guided-plan or guided-coding. Works in Kiro, Grok, OpenCode, Zed, Codex, and DeepSeek Harness (dsh).
 ---
 
 # Guided Frontend
@@ -119,6 +119,11 @@ When the human already has a visual direction, restate it accurately, map only f
 ## Codex support
 
 Works with OpenAI Codex (CLI, IDE extension, cloud agent). Install to `~/.agents/skills/` (global) or `.agents/skills/` (project). Invoke with `$guided-frontend` or `/skills`. Record `ui.surface` in `AGENTS.md`, then stop. Do not implement from this skill.
+
+
+## DeepSeek Harness (dsh) support
+
+Works with DeepSeek Harness (`dsh`). Install to `~/.agents/skills/` (global) or `.agents/skills/` / `.dsh/skills/` (project). Invoke with `/guided-frontend` or the `skill` tool. Record `ui.surface` in `AGENTS.md`, then stop. Do not implement from this skill.
 
 ## Connected workflow
 

@@ -1,6 +1,6 @@
 ---
 name: guided-verify
-description: Close the loop with evidence. Use for verify, run the checks, are we done, or confirm this works. Runs the planned checks, auto-fixes up to 3 loops, reprints blast-radius drift. Design review belongs to guided-review. Works in Kiro, Grok, OpenCode, Zed, and Codex.
+description: Close the loop with evidence. Use for verify, run the checks, are we done, or confirm this works. Runs the planned checks, auto-fixes up to 3 loops, reprints blast-radius drift. Design review belongs to guided-review. Works in Kiro, Grok, OpenCode, Zed, Codex, and DeepSeek Harness (dsh).
 ---
 
 # Guided Verify
@@ -72,6 +72,11 @@ Works natively with the Zed Agent. Install to `~/.agents/skills/` (global) or `.
 ## Codex support
 
 Works with OpenAI Codex (CLI, IDE extension, cloud agent). Install to `~/.agents/skills/` (global) or `.agents/skills/` (project). Invoke with `$guided-verify` or `/skills`. Codex can run the planned checks inside the sandbox; prefer `workspace-write` so auto-fixes can land. For the rapid lane, also set `[sandbox_workspace_write] network_access = true` (or an equivalent localhost allow) so endpoint sweeps and Playwright can reach the running app; missing Playwright still reports SKIP, never PASS. Follow the memory contract in Project Memory. See `references/rapid-testing.md`.
+
+
+## DeepSeek Harness (dsh) support
+
+Works with DeepSeek Harness (`dsh`). Install to `~/.agents/skills/` (global) or `.agents/skills/` / `.dsh/skills/` (project). Invoke with `/guided-verify` or the `skill` tool. Prefer `workspace-write` so auto-fixes can land. The dsh sandbox gates filesystem only (not network), so rapid localhost/staging probes do not need a Codex-style `network_access` flag; approval `ask` may still prompt. Missing Playwright still reports SKIP, never PASS. Follow the memory contract in Project Memory. See `references/rapid-testing.md`.
 
 ## Core Rules
 

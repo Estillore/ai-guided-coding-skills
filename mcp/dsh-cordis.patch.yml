@@ -1,0 +1,54 @@
+# Paste under ~/.dsh/profiles/web/cordis.patch.yml (or headless / custom
+# profile). Every server starts disabled. Set disabled: false after install
+# + review. Replace <GUIDED_MCP> with the absolute path to ~/.guided/mcp.
+# One @deepseek-ai/dsh-mcp-client instance = one MCP server.
+# Docs: https://deepseekdocs.com/en/docs/features/mcp
+
+- insert:
+  - id: mcp-phpstan
+    name: '@deepseek-ai/dsh-mcp-client'
+    disabled: true
+    config:
+      serverName: phpstan
+      transport: stdio
+      command: php
+      args: ['<GUIDED_MCP>/mcp-phpstan-server/bin/mcp-phpstan']
+
+  - id: mcp-phpcs
+    name: '@deepseek-ai/dsh-mcp-client'
+    disabled: true
+    config:
+      serverName: phpcs
+      transport: stdio
+      command: php
+      args: ['<GUIDED_MCP>/mcp-phpcs-server/bin/mcp-phpcs']
+
+  - id: mcp-php-composer
+    name: '@deepseek-ai/dsh-mcp-client'
+    disabled: true
+    config:
+      serverName: php-composer
+      transport: stdio
+      command: php
+      args: ['<GUIDED_MCP>/php-composer-mcp.phar']
+
+  - id: mcp-laravel-boost
+    name: '@deepseek-ai/dsh-mcp-client'
+    disabled: true
+    config:
+      serverName: laravel-boost
+      transport: stdio
+      command: php
+      args: ['<LARAVEL_PROJECT>/artisan', 'boost:mcp']
+      cwd: <LARAVEL_PROJECT>
+
+  # Optional Playwright MCP for manual browser exploration (Node 20+).
+  # Receipts still come from `guided_run.py rapid`, not this server.
+  - id: mcp-playwright
+    name: '@deepseek-ai/dsh-mcp-client'
+    disabled: true
+    config:
+      serverName: playwright
+      transport: stdio
+      command: npx
+      args: ['@playwright/mcp@latest']

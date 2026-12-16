@@ -1,13 +1,14 @@
 #!/usr/bin/env bash
 # Install AI Guided Coding Skills (macOS / Linux)
 # Usage:
-#   ./install.sh              # all tools (kiro + grok + opencode + zed + codex)
+#   ./install.sh              # all tools (kiro + grok + opencode + zed + codex + dsh)
 #   ./install.sh all
 #   ./install.sh kiro
 #   ./install.sh grok
 #   ./install.sh opencode
 #   ./install.sh zed
 #   ./install.sh codex
+#   ./install.sh dsh
 #   ./install.sh both         # kiro + grok only (legacy)
 
 set -euo pipefail
@@ -19,6 +20,7 @@ AGENTS_DIR="$ROOT/agents"
 STEERING="$ROOT/steering/ponytail.md"
 ZED_PROFILES="$ROOT/agents/zed/profiles.snippet.jsonc"
 CODEX_AGENTS="$ROOT/agents/codex/AGENTS.md"
+DSH_AGENTS="$ROOT/agents/dsh/AGENTS.md"
 
 if [[ ! -d "$SKILLS" ]]; then
   echo "Error: skills/ not found. Run this script from the ai-guided-coding-skills repo." >&2
@@ -89,6 +91,30 @@ install_codex() {
   echo "    sandbox  -> prefer workspace-write + on-request in ~/.codex/config.toml"
 }
 
+install_dsh() {
+  # Current dsh docs: user-agents root ~/.agents/skills (rank 500) is shared with
+  # Zed/Codex. Prefer that over ~/.dsh/skills (rank 400) so one tree serves all
+  # three hosts; project .dsh/skills still wins when present.
+  copy_skills "$HOME/.agents/skills"
+  mkdir -p "$HOME/.dsh"
+  if [[ -f "$DSH_AGENTS" ]]; then
+    if [[ ! -f "$HOME/.dsh/AGENTS.md" ]]; then
+      cp "$DSH_AGENTS" "$HOME/.dsh/AGENTS.md"
+      echo "OK  dsh      -> $HOME/.agents/skills  (shared Agent Skills root)"
+      echo "    AGENTS   -> $HOME/.dsh/AGENTS.md"
+    else
+      cp "$DSH_AGENTS" "$HOME/.dsh/AGENTS.guided.md"
+      echo "OK  dsh      -> $HOME/.agents/skills  (shared Agent Skills root)"
+      echo "    AGENTS   -> $HOME/.dsh/AGENTS.guided.md (merge into AGENTS.md)"
+    fi
+  else
+    echo "OK  dsh      -> $HOME/.agents/skills  (shared Agent Skills root)"
+  fi
+  echo "    invoke   -> /guided-coding or skill tool  (restart dsh if catalog looks stale)"
+  echo "    sandbox  -> prefer workspace-write (+ ask) in ~/.dsh/settings.yaml"
+  echo "    note     -> do not also install under ~/.dsh/skills (duplicate load)"
+}
+
 echo "Installing guided skills (target: $TARGET)..."
 echo ""
 
@@ -112,6 +138,7 @@ case "$TARGET" in
   opencode) install_opencode ;;
   zed) install_zed ;;
   codex) install_codex ;;
+  dsh) install_dsh ;;
   both)
     install_kiro
     install_grok
@@ -122,9 +149,10 @@ case "$TARGET" in
     install_opencode
     install_zed
     install_codex
+    install_dsh
     ;;
   *)
-    echo "Usage: $0 [all|kiro|grok|opencode|zed|codex|both]" >&2
+    echo "Usage: $0 [all|kiro|grok|opencode|zed|codex|dsh|both]" >&2
     exit 1
     ;;
 esac

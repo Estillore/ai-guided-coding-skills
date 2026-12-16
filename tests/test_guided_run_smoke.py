@@ -234,6 +234,16 @@ class McpTest(unittest.TestCase):
         self.assertIn("@playwright/mcp@latest", r.stdout)
         self.assertIn("enabled = false", r.stdout)
 
+    def test_dsh_snippet_is_cordis_patch_shaped(self):
+        r = run_guided("mcp", "--print-snippet", "dsh")
+        self.assertEqual(r.returncode, 0, msg=r.stdout + r.stderr)
+        for name in SERVERS:
+            self.assertIn("serverName: %s" % name, r.stdout)
+        self.assertIn("mcp-playwright", r.stdout)
+        self.assertIn("@deepseek-ai/dsh-mcp-client", r.stdout)
+        self.assertIn("@playwright/mcp@latest", r.stdout)
+        self.assertIn("disabled: true", r.stdout)
+
     def test_bad_platform_fails(self):
         r = run_guided("mcp", "--print-snippet", "not-a-platform")
         self.assertEqual(r.returncode, 1, msg=r.stdout + r.stderr)

@@ -50,7 +50,7 @@ Checks per route: GET routes answer without 5xx or 404; routes marked `auth` red
 
 ## Layer 2: browser crawl, click-through, forms (Playwright)
 
-Uses the Python Playwright package with headless Chromium (or installed Chrome). Install once: `pip install playwright && playwright install chromium`. If Playwright is missing, Layer 2 and 3 report SKIP with the reason, never PASS. Playwright MCP is optional for manual exploration; the receipt comes from the shell command so OpenCode, Kiro, Grok, Zed, and Codex behave the same.
+Uses the Python Playwright package with headless Chromium (or installed Chrome). Install once: `pip install playwright && playwright install chromium`. If Playwright is missing, Layer 2 and 3 report SKIP with the reason, never PASS. Playwright MCP is optional for manual exploration; the receipt comes from the shell command so OpenCode, Kiro, Grok, Zed, Codex, and DeepSeek Harness (dsh) behave the same.
 
 ### Codex sandbox notes
 
@@ -62,6 +62,10 @@ network_access = true
 ```
 
 Without that (or an equivalent permission-profile network grant that allows `localhost` / `127.0.0.1`), localhost and staging probes fail — report SKIP with the host limit, never PASS. The one-time `pip install playwright && playwright install chromium` usually needs network and may prompt for approval; if install is refused or Playwright stays missing, Layers 2–3 stay SKIP. Optional Playwright MCP (`mcp/codex-config.toml`, disabled by default) is for manual exploration only; the evidence line still comes from `guided_run.py rapid`.
+
+### DeepSeek Harness (dsh) sandbox notes
+
+Rapid testing needs a writable shell under dsh (factory default permission preset `workspace-write` + approval `ask` in `~/.dsh/settings.yaml`, or `DSH_PERMISSION_MODE`). The dsh sandbox confines **filesystem** effects only — it does not gate network — so localhost/staging probes do not need a Codex-style `network_access` toggle. Approval `ask` may still prompt for shell/install steps; a refused command or missing Playwright → Layers 2–3 SKIP, never PASS. Optional Playwright MCP (`mcp/dsh-cordis.patch.yml`, `disabled: true` by default) is for manual exploration only; the evidence line still comes from `guided_run.py rapid`.
 
 - **Crawl**: start at `/`, follow same-origin links, add GET pages from the route list. Records document 4xx/5xx, failed same-origin requests, console errors, and uncaught page errors. Screenshot on each error.
 - **Click-through**: every visible button, `role=button`, tab, and `summary` is clicked; destructive labels are skipped and listed. New console or page errors after a click fail that click.

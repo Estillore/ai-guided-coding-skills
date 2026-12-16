@@ -1,5 +1,11 @@
 # Changelog
 
+## 2026-12-16 (dsh host parity)
+- Rapid-testing docs list DeepSeek Harness (dsh) with the other hosts and
+  document filesystem-only sandbox + approval `ask` notes. Missing
+  Playwright stays SKIP, never PASS.
+- dsh support section points at the rapid lane sandbox notes.
+
 ## 2026-12-16 (Codex rapid / host parity)
 - Rapid-testing docs list Codex with the other hosts and document
   `sandbox_workspace_write.network_access` for localhost/staging under

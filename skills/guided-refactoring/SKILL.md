@@ -1,6 +1,6 @@
 ---
 name: guided-refactoring
-description: Clean structure without new behavior. Use after the behavior is green, or when asked to refactor vibe-coded code. Does not add features and does not auto-chain. Works in Kiro, Grok, OpenCode, Zed, and Codex.
+description: Clean structure without new behavior. Use after the behavior is green, or when asked to refactor vibe-coded code. Does not add features and does not auto-chain. Works in Kiro, Grok, OpenCode, Zed, Codex, and DeepSeek Harness (dsh).
 ---
 
 # Guided Refactoring
@@ -71,7 +71,7 @@ guided-docs → guided-plan → guided-refactoring → guided-verify
 
 Before Adaptability or diagnosis, check for project memory:
 
-- Preferred: `AGENTS.md` (OpenCode, Zed, Codex) or `.grok/project-memory.md` / `.kiro/project-memory.md` (read fallbacks)
+- Preferred: `AGENTS.md` (OpenCode, Zed, Codex, DeepSeek Harness) or `.grok/project-memory.md` / `.kiro/project-memory.md` (read fallbacks)
 - Fallbacks: `docs/project-notes/key_facts.md`, `CLAUDE.md`
 
 **If present** → load it first and treat it as known ground truth.
@@ -141,6 +141,11 @@ Works natively with the Zed Agent. Install to `~/.agents/skills/` (global) or `.
 ## Codex support
 
 Works with OpenAI Codex (CLI, IDE extension, cloud agent). Install to `~/.agents/skills/` (global) or `.agents/skills/` (project). Invoke with `$guided-refactoring` or `/skills`. Apply the cleaned version directly when the sandbox allows writes. Follow the memory contract in Project Memory.
+
+
+## DeepSeek Harness (dsh) support
+
+Works with DeepSeek Harness (`dsh`). Install to `~/.agents/skills/` (global) or `.agents/skills/` / `.dsh/skills/` (project). Invoke with `/guided-refactoring` or the `skill` tool. Apply the cleaned version directly when the sandbox allows writes. Follow the memory contract in Project Memory.
 
 ## Documentation is Truth (highest priority for the target shape)
 
